@@ -70,7 +70,7 @@
     width: 75%;
     position: relative;
     margin-right: 1rem; 
-    border-radius: 1em;
+    border-radius: 0;
     background-color: var(--darkGreen);
     height: 100%;
     justify-content: center;
@@ -95,8 +95,8 @@
 .leftToggles > button {
     /* background-color: var(--primary-color); */
     border: 1px solid var(--background-color);
-    color: var(--background-color);
-    border-radius: 1rem; 
+    color: var(--ink);
+    border-radius: 0; 
     padding: 0.5rem;
     height: auto;
     width: -moz-fit-content;
@@ -134,7 +134,7 @@
     padding: 1rem;
     padding-top: 3rem; 
     background-color: var(--darkGreen);
-    border-radius: 1rem;
+    border-radius: 0;
     z-index: 900;
 }
 
@@ -157,8 +157,8 @@
 .toggles > button{
     display: flex;
     border: 1px solid var(--background-color);
-    border-radius: 1rem;
-    color: var(--background-color);
+    border-radius: 0;
+    color: var(--ink);
     margin-bottom: 1rem;
     padding: 0.5rem;
     width: -moz-fit-content;
@@ -195,7 +195,7 @@
     font-size: medium;
     font-weight: 400;
     border: 1px solid var(--primary-color);
-    border-radius: 10rem;
+    border-radius: 0;
     background-color: var(--primary-color);
     right: 0;
     position: relative;
@@ -216,7 +216,7 @@
     padding-right: 0.5rem;
     color: var(--darkGreen);
     border: 1px solid var(--darkGreen);
-    border-radius: 1rem;
+    border-radius: 0;
     justify-content: center;
     align-items: center;
 }
@@ -237,7 +237,7 @@
 .GUIContainer {
     /* margin-right: 2rem; */
     background-color: var(--darkGreen);
-    border-radius: 1em;
+    border-radius: 0;
     width: 100%;
     height: 100%;
     color: var(--primary-color);
@@ -294,14 +294,14 @@
 /* Track */
 .GUI::-webkit-scrollbar-track {
     background: transparent;
-    border-radius: 10px;
+    border-radius: 0;
     height: 80%;
 }
 
 /* Handle */
 .GUI::-webkit-scrollbar-thumb {
     background: var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
     /* Add border-radius for rounded corners */
     height: 5px;
     width: 6px;
@@ -328,7 +328,7 @@
     color:var(--darkGreen); 
     background-color: var(--primary-color);
     border: 1px solid var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
     padding-right: 1rem;
     padding: 0.5rem;
 }
@@ -447,7 +447,7 @@
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     border: 1px solid var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
 }
 
 .parameterContainer button:hover {
@@ -459,7 +459,7 @@
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     border: 1px solid var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
 }
 
 .materialContainer button:hover {
@@ -486,7 +486,7 @@
     /* Set the background color of the track */
     height: 3px;
     /* Set the height of the track */
-    border-radius: 1px;
+    border-radius: 0;
     /* Set the border radius to create rounded ends */
 }
 
@@ -513,7 +513,7 @@
 }
 
 .nav {
-    color: var(--background-color);
+    color: var(--ink);
     padding: 0.5rem;
     display: flex;
     flex-direction: row;
@@ -652,4 +652,16 @@
 
 .footer>a:hover{
     color:var(--primary-color);
+}
+/* redesign: align the model viewer with the page grid */
+.canvasGUI {
+    margin: 0 var(--pad) 40px;
+    width: auto;
+}
+
+@media (max-width: 800px) {
+    .canvasContainer {
+        width: 100%;
+        margin-right: 0;
+    }
 }

@@ -75,7 +75,7 @@
     /* margin: 1em; */
     /* margin-bottom: 2em; */
     margin-right: 1rem; 
-    border-radius: 1em;
+    border-radius: 0;
     background-color: var(--darkGreen);
     /* border: 1px solid var(--secondary-color); */
     height: 100%;
@@ -113,7 +113,7 @@
     font-size: medium;
     font-weight: 400;
     border: 1px solid var(--primary-color);
-    border-radius: 10rem;
+    border-radius: 0;
     background-color: var(--primary-color);
     right: 0;
     position: relative;
@@ -134,7 +134,7 @@
     padding-right: 0.5rem;
     color: var(--darkGreen);
     border: 1px solid var(--darkGreen);
-    border-radius: 1rem;
+    border-radius: 0;
     justify-content: center;
     align-items: center;
 }
@@ -150,7 +150,7 @@
 
 .toggleGUI {
     display: none;
-    border-radius: 1rem;
+    border-radius: 0;
     background-color: var(--primary-color);
     color: var(--darkGreen);
     padding: 0.5rem; 
@@ -160,7 +160,7 @@
 .GUIContainer {
     margin-right: 2rem;
     background-color: var(--darkGreen);
-    border-radius: 1em;
+    border-radius: 0;
     width: 18%;
     height: 100%;
     color: var(--primary-color);
@@ -191,14 +191,14 @@
 /* Track */
 .GUI::-webkit-scrollbar-track {
     background: transparent;
-    border-radius: 10px;
+    border-radius: 0;
     height: 80%;
 }
 
 /* Handle */
 .GUI::-webkit-scrollbar-thumb {
     background: var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
     /* Add border-radius for rounded corners */
     height: 5px;
     width: 6px;
@@ -225,7 +225,7 @@
     color:var(--darkGreen); 
     background-color: var(--primary-color);
     border: 1px solid var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
     padding-right: 1rem;
     padding: 0.5rem;
 }
@@ -329,7 +329,7 @@
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     border: 1px solid var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
 }
 
 .parameterContainer button:hover {
@@ -341,7 +341,7 @@
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     border: 1px solid var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
 }
 
 .materialContainer button:hover {
@@ -381,7 +381,7 @@
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     border: 1px solid var(--primary-color);
-    border-radius: 1rem;
+    border-radius: 0;
 }
 
 .Colors button:hover {
@@ -409,7 +409,7 @@
     /* Set the background color of the track */
     height: 3px;
     /* Set the height of the track */
-    border-radius: 1px;
+    border-radius: 0;
     /* Set the border radius to create rounded ends */
 }
 
@@ -467,7 +467,7 @@
     margin: 1rem;
     padding: 1rem;
     border: 1px dotted var(--secondary-color);
-    border-radius: 1em;
+    border-radius: 0;
     font-size: 1.2rem;
     color: var(--secondary-color);
 }
@@ -565,4 +565,16 @@
 
 .footer>a:hover {
     color: var(--primary-color);
+}
+/* redesign: align the model viewer with the page grid */
+.canvasGUI {
+    margin: 0 var(--pad) 40px;
+    width: auto;
+}
+
+@media (max-width: 800px) {
+    .canvasContainer {
+        width: 100%;
+        margin-right: 0;
+    }
 }

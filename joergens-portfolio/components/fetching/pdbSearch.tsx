@@ -14,9 +14,9 @@ interface PdbSearchBarProps {
     setAtomData: (atom_record: string) => void;
 }
 
-const primaryColor = '#dd6858';
-const secondaryColor = '#d83012';
-const darkGreen = '#080f0e';
+const primaryColor = '#111';
+const secondaryColor = '#111';
+const darkGreen = '#f1f1ee';
 
 async function fetchPdbContent(pdbId: string): Promise<string | null> {
     const url = `https://files.rcsb.org/download/${pdbId}.pdb`;
@@ -45,7 +45,7 @@ const PdbSearchBar: React.FC<PdbSearchBarProps> = ({ setAtomData }) => {
             // border: `1px solid ${isInputFocused ? secondaryColor : primaryColor}`, // Remove focus border
             // '&:hover': { border: `1px solid ${secondaryColor}`},
             border: 'none',
-            borderRadius: '1rem',
+            borderRadius: 0,
             // boxShadow: `0 0 0 ${isInputFocused ? '1px' : '0px'} ${primaryColor}`,
             boxShadow: 'none',
             backgroundColor: darkGreen,

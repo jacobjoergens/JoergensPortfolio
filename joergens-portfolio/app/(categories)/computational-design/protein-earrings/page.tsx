@@ -4,16 +4,13 @@ import { init, compute, initPDB, init3obj, collectResults, scene } from './initT
 import styles from "styles/pages/computational.module.css"
 import Spinner from '@/components/layout/Spinner';
 import GUI from '@/components/layout/GUI.js'
-import { ArrowUturnLeftIcon, ArrowRightIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { Mdx } from '@/components/mdx-components';
-import { allComputationalProjects } from 'contentlayer/generated';
-import Link from 'next/link';
+import ProjectHeader from '@/components/site/ProjectHeader';
+import ProjectNav from '@/components/site/ProjectNav';
+import Facts, { projectFacts } from '@/components/site/Facts';
+import { getProject, getNeighbours } from '@/lib/projects';
 import PdbSearchBar from '@/components/fetching/pdbSearch';
 
-
-interface LabelProps {
-  label: string;
-}
 
 interface Option {
   label: string;
@@ -28,11 +25,6 @@ interface Parameters {
   'Smoothing Passes': any;
   Scale: any;
   pdbID: string;
-}
-
-function formatLinkLabel(label: LabelProps["label"]) {
-  const words = label.split(" ");
-  return words.join("\n");
 }
 
 export default function GrasshopperPage() {
@@ -106,32 +98,16 @@ export default function GrasshopperPage() {
     setOpenGUI(!openGUI);
   }
 
-  const currentProjectIndex = allComputationalProjects.findIndex((project) => project.slugAsParams === 'protein-earrings');
-  const nextProject = currentProjectIndex < allComputationalProjects.length - 1 ? allComputationalProjects[currentProjectIndex + 1] : null;
-  const previousProject = currentProjectIndex > 0 ? allComputationalProjects[currentProjectIndex - 1] : null;
-  const project = allComputationalProjects[currentProjectIndex]
-
-  const href = '/computational-design/'
+  const project = getProject('computational-design', 'protein-earrings')!;
+  const { previous, next } = getNeighbours(project);
 
   // useEffect(() => {
 
   // }, []);
 
   return (
-      <div className={styles.mainContainer} id='mainContainer'>
-        <div className={styles.header}>
-        <h1 className={styles.title}>{formatLinkLabel(project.title)}</h1>
-        <Link className={`noSelect backButton`} href={href}>
-          <ArrowUturnLeftIcon className="h-8 w-8" /> Back
-        </Link>
-        </div>
-        <div className={styles.content}>
-            <div className='relative flex w-full border border-black rounded-lg p-2 text-center mb-4 justify-center'>Check out my online storefront, <a className='pl-1 text-[var(--primary-color)]' href='https://www.deinansatz.com'>dein Ansatz</a>, for a new, improved and fuller tool!</div>
-            <h1>
-                <strong>What You&apos;re Looking At</strong>
-            </h1>
-            <p> {project.description} </p>
-        </div>
+      <article className="project" id='mainContainer'>
+        <ProjectHeader title={project.title} previous={previous} next={next} />
         <div className={styles.contentContainer}>
           <div className={styles.canvasGUI}>
             <div className={styles.canvasContainer} id='canvas-container'>
@@ -154,22 +130,15 @@ export default function GrasshopperPage() {
             </div>
           </div>
         </div>
-        <div className={styles.content}>
-          <Mdx code={project.body.code} />
+        <div className="project-body">
+          <Facts facts={projectFacts(project)} />
+          <div className="prose">
+            <p>{project.description}</p>
+            <p>Check out my online storefront, <a href='https://www.deinansatz.com'>dein Ansatz</a>, for a new, improved and fuller tool!</p>
+            <Mdx code={project.code} />
+          </div>
         </div>
-      <div className={styles.pagination}>
-        {previousProject &&
-          <Link className={`noSelect ${styles.pageButton}`} href={href + previousProject?.slugAsParams}>
-            <ArrowLeftIcon className='h-8 w-8' /> {previousProject.title}
-          </Link>
-        }
-        <div className="flex-grow" />
-        {nextProject &&
-          <Link className={`noSelect ${styles.pageButton} ${styles.nextPage}`} href={href + nextProject?.slugAsParams}>
-            {nextProject.title} <ArrowRightIcon className='h-8 w-8' />
-          </Link>
-        }
-      </div>
-      </div>
+        <ProjectNav previous={previous} next={next} />
+      </article>
   );
 }

@@ -1,15 +1,7 @@
-import { allWoodworkingProjects } from "contentlayer/generated"
-import Navigation from "@/components/layout/Navigation"
-import Layout from "@/components/layout/Layout";
+import ProjectIndex from "@/components/site/ProjectIndex";
 
-export default async function projectPage() {
-  const href = '/'
+export const metadata = { title: "Woodworking · Jacob Joergens" };
 
-  return (
-    <div>
-      <Layout>
-        <Navigation listStyle='sidebar-items' linkStyle='sidebar-item' category='woodwork' allItems={allWoodworkingProjects}/>
-      </Layout>
-    </div>
-  )
+export default function WoodworkIndex() {
+  return <ProjectIndex category="woodwork" />;
 }

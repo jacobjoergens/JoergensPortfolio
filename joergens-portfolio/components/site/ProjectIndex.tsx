@@ -4,7 +4,6 @@ import { categories, projectsIn, type CategorySlug } from "@/lib/projects";
 
 export default function ProjectIndex({ category }: { category?: CategorySlug }) {
   const list = projectsIn(category);
-  const showYear = list.some((p) => p.year);
 
   return (
     <div className="index">
@@ -17,25 +16,31 @@ export default function ProjectIndex({ category }: { category?: CategorySlug }) 
             {c.label}
           </Link>
         ))}
-        <span className="filters-count muted">{list.length}</span>
       </nav>
 
-      <ol className={`index-list${showYear ? " with-year" : ""}`}>
-        <li className="index-head muted" aria-hidden>
-          <span />
-          <span>Project</span>
-          <span>Category</span>
-          {showYear && <span>Year</span>}
-        </li>
-        {list.map((p) => (
+      <ol className="grid">
+        {list.map((p, i) => (
           <li key={p.href}>
-            <Link href={p.href} className="index-row">
-              <span className="index-thumb">
-                {p.cover && <Image src={p.cover} alt="" width={160} height={120} sizes="96px" />}
+            <Link href={p.href} className="card">
+              <span className="card-image">
+                {p.cover && (
+                  <Image
+                    src={p.cover}
+                    alt=""
+                    width={800}
+                    height={600}
+                    sizes="(max-width: 800px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                    priority={i < 4}
+                  />
+                )}
               </span>
-              <span className="index-title">{p.title}</span>
-              <span className="index-cat">{p.categoryLabel}</span>
-              {showYear && <span className="index-year">{p.year}</span>}
+              <span className="card-text">
+                <span className="card-title">{p.title}</span>
+                <span className="card-meta">
+                  {p.categoryLabel}
+                  {p.year && `, ${p.year}`}
+                </span>
+              </span>
             </Link>
           </li>
         ))}

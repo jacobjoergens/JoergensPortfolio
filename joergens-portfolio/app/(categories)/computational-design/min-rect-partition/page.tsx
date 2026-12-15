@@ -229,7 +229,7 @@ export default function ProjectPage() {
                 let partition = await showPartition(0,false);
                 console.log('part:',partition)
                 // setNonDegIndex(-nonDegIndex+1)
-                camera.position.set(0, 0, 50);
+                camera.position.set(0, -0.01, 50);
                 // // camera.lookAt(new THREE.Vector3(0,-15,0))
                 controls.update()
                 scene.add(partition)
@@ -240,7 +240,7 @@ export default function ProjectPage() {
                 // controls.update();
                 setCurrentPartition(partition);
                 // scene.add(partition)
-                // camera.position.set(0,0,50)
+                // camera.position.set(0, -0.01, 50)
                 // controls.update()
                 if (generateBuilding) {
                     handleGenerate();
@@ -256,7 +256,7 @@ export default function ProjectPage() {
 
         async function applyReset() {
             scene.clear();
-            camera.position.set(0,0,50)
+            camera.position.set(0, -0.01, 50)
             camera.lookAt(new THREE.Vector3(0,0,0))
             setInitValues();
             createListeners();
@@ -310,7 +310,7 @@ export default function ProjectPage() {
             change();
             // 
 
-            camera.position.set(0,0,50)
+            camera.position.set(0, -0.01, 50)
             controls.update()
             // zoomCameraToSelection(camera, controls, scene, 1.4)
             // renderer.render(scene, camera)
@@ -334,7 +334,7 @@ export default function ProjectPage() {
             setGenerated(false);
             removeSelector();
             change();
-            camera.position.set(0,0,50)
+            camera.position.set(0, -0.01, 50)
             controls.update()
             // zoomCameraToSelection(camera, controls, scene, 1.4)
         }

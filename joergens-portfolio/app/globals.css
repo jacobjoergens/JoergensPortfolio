@@ -529,3 +529,34 @@ button:disabled {
     top: 16px;
   }
 }
+
+/* orbit hint and reset button inside the 3D viewers */
+.viewer-chrome {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 5;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.viewer-hint {
+  color: var(--muted);
+}
+
+.viewer-reset {
+  pointer-events: auto;
+  padding: 4px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.viewer-reset:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+[hidden] {
+  display: none !important;
+}

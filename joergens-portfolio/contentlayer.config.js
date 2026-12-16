@@ -24,6 +24,14 @@ export const WoodworkingProject = defineDocumentType(() => ({
       type: "string",
       required: true,
     },
+    year: {
+      type: "string",
+      description: "Shown in the project index and facts table, e.g. 2024 or 2021–2023",
+    },
+    cover: {
+      type: "string",
+      description: "Thumbnail for the project index. Defaults to the first image.",
+    },
     images: {
       type: 'list',
       of: { type: 'string' },
@@ -47,9 +55,26 @@ export const ComputationalProject = defineDocumentType(() => ({
   filePathPattern: `computational-projects/**/*.mdx`,
   contentType: "mdx",
   fields: {
+    images: {
+      type: 'list',
+      of: { type: 'string' },
+      required: false,
+    },
+    interactive: {
+      type: "boolean",
+      description: "true when the project has its own page folder under app/(categories)/computational-design/",
+    },
     title: {
       type: "string",
       required: true,
+    },
+    year: {
+      type: "string",
+      description: "Shown in the project index and facts table, e.g. 2024 or 2021–2023",
+    },
+    cover: {
+      type: "string",
+      description: "Thumbnail for the project index. Defaults to the first image.",
     },
     description: {
       type: "string"
@@ -66,6 +91,14 @@ export const ResearchProject = defineDocumentType(() => ({
     title: {
       type: "string",
       required: true,
+    },
+    year: {
+      type: "string",
+      description: "Shown in the project index and facts table, e.g. 2024 or 2021–2023",
+    },
+    cover: {
+      type: "string",
+      description: "Thumbnail for the project index. Defaults to the first image.",
     },
     images: {
       type: 'list',
@@ -87,6 +120,14 @@ export const CodingProject = defineDocumentType(() => ({
     title: {
       type: "string",
       required: true,
+    },
+    year: {
+      type: "string",
+      description: "Shown in the project index and facts table, e.g. 2024 or 2021–2023",
+    },
+    cover: {
+      type: "string",
+      description: "Thumbnail for the project index. Defaults to the first image.",
     },
     images: {
       type: 'list',

@@ -1,15 +1,7 @@
-import { allResearchProjects } from "contentlayer/generated"
-import Navigation from "@/components/layout/Navigation"
-import Layout from "@/components/layout/Layout";
+import ProjectIndex from "@/components/site/ProjectIndex";
 
-export default async function projectPage() {
-  const href = '/'
+export const metadata = { title: "Research · Jacob Joergens" };
 
-  return (
-    <div>
-      <Layout>
-        <Navigation listStyle='sidebar-items' linkStyle='sidebar-item' category='research' allItems={allResearchProjects}/>
-      </Layout>
-    </div>
-  )
+export default function ResearchIndex() {
+  return <ProjectIndex category="research" />;
 }

@@ -1,6 +1,6 @@
 'use client'
 import * as THREE from 'three';
-import { ArcballControls } from 'three/addons/controls/ArcballControls.js';
+import { createOrbit, attachViewerChrome, markHomeView } from '@/components/three/viewer';
 import { Rhino3dmLoader } from 'three/examples/jsm/loaders/3DMLoader';
 // import { HDRCubeTextureLoader } from 'three/addons/loaders/HDRCubeTextureLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
@@ -62,18 +62,15 @@ export async function init() {
   camera.position.set(0, 0, 50);
   camera.lookAt(0, 0, 0);
   renderer.toneMappingExposure = 1.0;
-  controls = new ArcballControls(camera, renderer.domElement);
-  controls.enableRotate = true;
-  controls.cursorZoom = false;
-  controls.enableGrid = true;
-  controls.enablePan = false;
-  controls.enableZoom = true;
+  controls = createOrbit(camera, renderer.domElement, { pan: false });
+  attachViewerChrome(container, controls, camera);
 
   animate()
 }
 
 function animate() {
   requestAnimationFrame(animate)
+  controls.update()
   renderer.render(scene, camera)
 }
 
@@ -256,7 +253,7 @@ function zoomCameraToSelection(camera, controls, selection, fitOffset = 1.1) {
   camera.updateProjectionMatrix();
   camera.position.copy(controls.target).sub(direction);
 
-  controls.update();
+  markHomeView(controls);
 
 }
 

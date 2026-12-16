@@ -15,10 +15,9 @@ import Facts, { projectFacts } from '@/components/site/Facts';
 import { getProject, getNeighbours } from '@/lib/projects';
 import Spinner from "@/components/layout/Spinner";
 import GUI from "@/components/layout/minrectGUI.js";
-import dotenv from 'dotenv';
+import { stagePartitioning } from '@/lib/geometry/minRectPartition';
 import * as THREE from 'three'
 
-dotenv.config();
 
 interface modelParameters {
     "Unit Width": number[],
@@ -65,19 +64,6 @@ function calculateMinCells(gridDimension: number, maxCellDimension: number) {
         } else {
             i += 1;
         }
-    }
-}
-
-// The bipartite graphs arrive as base64 SVGs drawn for the old dark viewer
-// (cream nodes and labels, grey edges). Redraw them in ink for the light one.
-function recolorGraph(b64: string): string {
-    try {
-        const svg = atob(b64)
-            .replace(/#eae9d2/gi, '#111111')
-            .replace(/#808080/gi, '#111111')
-        return btoa(svg)
-    } catch {
-        return b64
     }
 }
 
@@ -234,17 +220,9 @@ export default function ProjectPage() {
                 scene.clear();
             }
             setInitValues();
-            // console.log(JSON.stringify(payload))
-            const response = await fetch('https://7dp7thzz3icorfu6uzpv4gfyza0fixth.lambda-url.us-east-2.on.aws/', {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                method: 'POST',
-                body: JSON.stringify(payload)
-            })
-            const response_data = await response.json()
-            // console.log('lambda data:', response_data)
-            bipartite_figures = (response_data.bipartite_figures ?? []).map(recolorGraph)
+            // Runs in the browser (lib/geometry/minRectPartition.ts); this used to be an AWS Lambda call.
+            const response_data = stagePartitioning(payload.params)
+            bipartite_figures = response_data.bipartite_figures
 
             try {
                 if (bipartite_figures.length === 0) {

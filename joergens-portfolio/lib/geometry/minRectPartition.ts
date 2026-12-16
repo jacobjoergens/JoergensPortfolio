@@ -491,10 +491,17 @@ export function generateGraphs(maxSets: Chord[][], G: Graph<Chord> | null, top: 
   const font = Math.min(9, 9.9 - maxPartLen * 0.15);
   const f = (x: number) => x.toFixed(2);
 
+  // Crop to the drawing, like matplotlib's bbox_inches='tight'.
+  const ys = [...pos.values()].map(([, y]) => Y(y));
+  const pad = r + font;
+  const x0 = X(-0.1) - 2 * font, x1 = X(1.1) + 2 * font;
+  const y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  const vb = `${f(x0)} ${f(y0)} ${f(x1 - x0)} ${f(y1 - y0)}`;
+
   for (const set of maxSets) {
     const chosen = new Set(set);
     const parts: string[] = [];
-    parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}pt" height="${H}pt" viewBox="0 0 ${W} ${H}">`);
+    parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${f(x1 - x0)}pt" height="${f(y1 - y0)}pt" viewBox="${vb}">`);
     for (const [a, b] of G.edges()) {
       const [x1, y1] = pos.get(a)!, [x2, y2] = pos.get(b)!;
       parts.push(`<line x1="${f(X(x1))}" y1="${f(Y(y1))}" x2="${f(X(x2))}" y2="${f(Y(y2))}" stroke="${INK}" stroke-opacity="0.5" stroke-width="1"/>`);

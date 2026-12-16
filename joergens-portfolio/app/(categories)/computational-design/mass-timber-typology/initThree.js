@@ -543,8 +543,10 @@ export function zoomCameraToSelection(camera, controls, selection = scene, fitOf
   // if (bust.visible) {
   //   camera.position.set(center.x - (distance * 1.5) / 1.9, center.y, (distance * 1.5) / 4) 
   // } else {
-  camera.position.set(center.x, -distance*3, center.z)
-  camera.up = new THREE.Vector3(0,0,1)
+  // Three-quarter view from the front left and above, so a flat partition
+  // reads as well as a building does.
+  const viewDir = new THREE.Vector3(-0.55, -1, 0.85).normalize();
+  camera.position.copy(center).addScaledVector(viewDir, distance * 1.4)
   // }
   // camera.position.set(center.x, center.y, distance*2)
   // camera.up = new THREE.Vector3(0,1,0)

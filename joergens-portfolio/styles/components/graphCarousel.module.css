@@ -120,8 +120,8 @@
 
 .thumbnailIndicator button {
     background: none;
-    border-left: 1px dotted var(--background-color);
-    border-right: 1px dotted var(--background-color);
+    border-left: 1px dotted var(--rule);
+    border-right: 1px dotted var(--rule);
     padding: 0;
     cursor: pointer;
     outline: none;
@@ -140,7 +140,7 @@
 }
 
 .thumbnailIndicator.active button {
-    box-shadow: 0 0 0 2px var(--background-color);
+    box-shadow: 0 0 0 1px var(--rule);
 }
 
 .thumbnailIndicator img {

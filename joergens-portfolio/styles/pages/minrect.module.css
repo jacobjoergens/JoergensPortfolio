@@ -94,7 +94,7 @@
 
 .leftToggles > button {
     /* background-color: var(--primary-color); */
-    border: 1px solid var(--background-color);
+    border: 1px solid var(--rule);
     color: var(--ink);
     border-radius: 0; 
     padding: 0.5rem;
@@ -156,7 +156,7 @@
 
 .toggles > button{
     display: flex;
-    border: 1px solid var(--background-color);
+    border: 1px solid var(--rule);
     border-radius: 0;
     color: var(--ink);
     margin-bottom: 1rem;
@@ -664,4 +664,30 @@
         width: 100%;
         margin-right: 0;
     }
+}
+
+.buildingNotice {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 4px 8px;
+    font-size: 14px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+}
+
+.leftToggles > button,
+.toggles > button {
+    background: var(--paper);
+    font-weight: 400;
+    font-size: 14px;
+    padding: 4px 8px;
+}
+
+.leftToggles > button:hover,
+.toggles > button:hover {
+    background: var(--ink);
+    color: var(--paper);
 }

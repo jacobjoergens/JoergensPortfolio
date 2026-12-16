@@ -68,6 +68,19 @@ function calculateMinCells(gridDimension: number, maxCellDimension: number) {
     }
 }
 
+// The bipartite graphs arrive as base64 SVGs drawn for the old dark viewer
+// (cream nodes and labels, grey edges). Redraw them in ink for the light one.
+function recolorGraph(b64: string): string {
+    try {
+        const svg = atob(b64)
+            .replace(/#eae9d2/gi, '#111111')
+            .replace(/#808080/gi, '#111111')
+        return btoa(svg)
+    } catch {
+        return b64
+    }
+}
+
 export default function ProjectPage() {
     const [applied, setApplied] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -76,12 +89,13 @@ export default function ProjectPage() {
     const [groupLength, setGroupLength] = useState(0);
     const prevNonDegRef = useRef<number>(nonDegIndex);
     const [isMounted, setIsMounted] = useState(false);
+    const [buildingError, setBuildingError] = useState(false);
     const [isDegenerate, setIsDegenerate] = useState(true);
     const [openGraphs, setOpenGraphs] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [openGUI, setOpenGUI] = useState(false);
     const [selectedMaterials, setSelectedMaterials] = useState(0);
-    const [generateBuilding, setGenerateBuilding] = useState(true);
+    const [generateBuilding, setGenerateBuilding] = useState(false);
     const [generated, setGenerated] = useState(false);
     const [trigger, setTrigger] = useState(false)
     const [showBuilding, setShowBuilding] = useState(true);
@@ -104,12 +118,14 @@ export default function ProjectPage() {
     const [points, setPoints] = useState<THREE.Vector3[]>([new THREE.Vector3(0, 0, 0)]);
 
     useEffect(() => {
+        // The viewer (camera, controls) has to exist before the first
+        // partition comes back and gets framed.
         const stageThree = async () => {
-            await init(); // Call the init function when the component mounts
+            await init();
+            setIsMounted(true);
+            handleApply();
         }
         stageThree();
-        setIsMounted(true);
-        handleApply();
     }, []);
 
     useEffect(() => {        
@@ -179,9 +195,18 @@ export default function ProjectPage() {
                     ...prevDictionary,
                     ...newParamValues,
                 }));
-                await compute(newParamValues, newDisplayValues, newPoints, currentPartition)
+                // The building comes from the Rhino.Compute server; don't spin
+                // forever if it is slow or down.
+                const timedOut = await Promise.race([
+                    compute(newParamValues, newDisplayValues, newPoints, currentPartition).then(() => false),
+                    new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 30000)),
+                ])
                 setLoading(false);
-                
+                if (timedOut) {
+                    setBuildingError(true)
+                    setGenerateBuilding(false)
+                    return
+                }
                 zoomCameraToSelection(camera, controls, scene, 1.4)
                 setGenerated(true)
             }
@@ -219,7 +244,7 @@ export default function ProjectPage() {
             })
             const response_data = await response.json()
             // console.log('lambda data:', response_data)
-            bipartite_figures = response_data.bipartite_figures
+            bipartite_figures = (response_data.bipartite_figures ?? []).map(recolorGraph)
 
             try {
                 if (bipartite_figures.length === 0) {
@@ -250,6 +275,7 @@ export default function ProjectPage() {
                 controls.enableRotate = true;
                 setLoading(false);
             } catch (error) {
+                console.error('Partitioning failed:', error);
                 setHasError(true);
             }
         }
@@ -280,6 +306,7 @@ export default function ProjectPage() {
     }, [applied]);
 
     const handleGenerate = (): void => {
+        setBuildingError(false);
         setLoading(true);
         scene.clear()
         setGenerateBuilding(true);
@@ -443,6 +470,11 @@ export default function ProjectPage() {
                                     <button onClick={() => removeCassette()}> Open/Close </button>
                                     <button onClick={() => removeUnit()}> Add/Remove </button>
                                 </div>
+                            </div>
+                        }
+                        {buildingError &&
+                            <div className={styles.buildingNotice}>
+                                The building model didn&apos;t load: the compute server didn&apos;t respond.
                             </div>
                         }
                         {hasError &&

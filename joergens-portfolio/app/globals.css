@@ -491,8 +491,9 @@ button:disabled {
 
 .loader {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 400;
   font-size: 14px;
   color: var(--muted);

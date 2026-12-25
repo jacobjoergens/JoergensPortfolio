@@ -230,5 +230,29 @@
  "/images/table/table-4.JPG": [
   6000,
   4000
+ ],
+ "/images/zenith-lookout/downhill.jpg": [
+  1920,
+  1080
+ ],
+ "/images/zenith-lookout/form-finding.gif": [
+  1600,
+  990
+ ],
+ "/images/zenith-lookout/truss-version.jpg": [
+  1920,
+  1080
+ ],
+ "/images/zenith-lookout/trusses.png": [
+  1850,
+  520
+ ],
+ "/images/zenith-lookout/uphill.jpg": [
+  1920,
+  1080
+ ],
+ "/images/zenith-lookout/valley.jpg": [
+  1920,
+  1080
  ]
 }

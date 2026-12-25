@@ -1,104 +1,176 @@
 import * as THREE from "three";
 
-// A simplified six-axis arm, drawn as a ghost. Dimensions in meters, close to
-// a large KUKA Quantec. The links are placed by inverse kinematics from the
-// tool center point, with the tool always facing along +z.
-const SHOULDER = { height: 0.75, forward: 0.35 };
-const UPPER_ARM = 1.25;
-const FOREARM = 1.5;
-const HAND = 0.3;
+// KUKA KR 30 HA, drawn as a ghost. Mesh and joint positions come from the
+// Virtual Robot plugin for Grasshopper (ICD), simplified for the web.
+// Robot coordinates are in meters: x forward, y left, z up, with the mesh
+// stored in the pose A1-A6 = 0, -90, 90, 0, 0, 0.
+const MODEL = "/models/kuka-kr30ha.bin";
+const UNIT = 0.0001; // the file stores tenths of a millimeter
+const PIVOTS = [
+  [0, 0, 0],
+  [0.35, 0, 0.815],
+  [0.35, 0, 1.665],
+  [0.815, 0, 1.81],
+  [1.17, 0, 1.81],
+  [1.34, 0, 1.81],
+];
+const UPPER_ARM = 0.85;
+const FOREARM = Math.hypot(0.82, 0.145);
+const FOREARM_REST = Math.atan2(0.145, 0.82);
+const FLANGE = 0.17;
 
-const SCALE = 1.54; // scene units per meter
-const BASE = new THREE.Vector3(0, -1.55 * SCALE, -1.95 * SCALE);
+const SCALE = 2.13; // scene units per meter
+const BASE = new THREE.Vector3(0, -1.13 * SCALE, -1.3 * SCALE);
+
+// Denser towards the silhouette, like a ghosted view in Rhino.
+const ghost = () =>
+  new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vView;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalMatrix * normal;
+        vView = -p.xyz;
+        gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: `
+      varying vec3 vNormal;
+      varying vec3 vView;
+      void main() {
+        float facing = abs(dot(normalize(vNormal), normalize(vView)));
+        gl_FragColor = vec4(vec3(0.85), 0.12 + 0.5 * pow(1.0 - facing, 1.6));
+      }`,
+  });
 
 export interface Robot {
   object: THREE.Group;
-  reach(tcp: THREE.Vector3): void;
+  // Loads the mesh the first time it is needed.
+  load(): void;
+  // Puts the flange at `tcp`, facing along +z and turned by `turn`.
+  reach(tcp: THREE.Vector3, turn: number): void;
   dispose(): void;
 }
 
 export function createRobot(): Robot {
-  const skin = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false });
-  const edge = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, depthWrite: false });
-  const geometries: THREE.BufferGeometry[] = [];
-
-  function part(parent: THREE.Object3D, geometry: THREE.BufferGeometry, x = 0, y = 0, z = 0) {
-    const edges = new THREE.EdgesGeometry(geometry, 25);
-    const mesh = new THREE.Mesh(geometry, skin);
-    mesh.add(new THREE.LineSegments(edges, edge));
-    mesh.position.set(x, y, z);
-    parent.add(mesh);
-    geometries.push(geometry, edges);
-  }
-
-  const upright = (r1: number, r2: number, length: number) => new THREE.CylinderGeometry(r2, r1, length, 40);
-  const across = (r: number, length: number) => new THREE.CylinderGeometry(r, r, length, 40).rotateZ(Math.PI / 2);
-  const along = (r1: number, r2: number, length: number) =>
-    new THREE.CylinderGeometry(r2, r1, length, 32).rotateX(Math.PI / 2).translate(0, 0, length / 2);
-
-  // A beam along +z that narrows from one end to the other.
-  function beam(width: number, from: number, to: number, length: number) {
-    const geometry = new THREE.BoxGeometry(width, 1, length).translate(0, 0, length / 2);
-    const p = geometry.getAttribute("position");
-    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (p.getZ(i) > length / 2 ? to : from));
-    return geometry;
-  }
-
   const object = new THREE.Group();
+  // Robot x, y, z are scene z, x, y.
+  object.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0))
+  );
   object.position.copy(BASE);
   object.scale.setScalar(SCALE);
 
-  part(object, upright(0.42, 0.36, 0.3), 0, 0.15, 0);
+  // A chain of joints, each sitting at its pivot.
+  const joints: THREE.Group[] = [];
+  PIVOTS.forEach((pivot, i) => {
+    const joint = new THREE.Group();
+    const parent = i ? PIVOTS[i - 1] : [0, 0, 0];
+    joint.position.set(pivot[0] - parent[0], pivot[1] - parent[1], pivot[2] - parent[2]);
+    (i ? joints[i - 1] : object).add(joint);
+    joints.push(joint);
+  });
 
-  const turntable = new THREE.Group();
-  part(turntable, upright(0.4, 0.4, 0.1), 0, 0.36, 0);
-  part(turntable, new THREE.BoxGeometry(0.42, 0.42, 0.6), 0, 0.6, 0.12);
-  part(turntable, across(0.26, 0.56), 0, SHOULDER.height, SHOULDER.forward);
-  object.add(turntable);
+  const skin = ghost();
+  const depth = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  const line = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.24, depthWrite: false });
+  const geometries: THREE.BufferGeometry[] = [];
+  let disposed = false;
+  let loading = false;
 
-  const upperArm = new THREE.Group();
-  upperArm.position.set(0, SHOULDER.height, SHOULDER.forward);
-  part(upperArm, beam(0.24, 0.42, 0.3, UPPER_ARM));
-  turntable.add(upperArm);
+  function addLink(parent: THREE.Object3D, pivot: number[], positions: Int16Array, index: Uint16Array) {
+    const points = new Float32Array(positions.length);
+    for (let i = 0; i < points.length; i++) points[i] = positions[i] * UNIT - pivot[i % 3];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(points, 3));
+    geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    geometry.computeVertexNormals();
+    const edges = new THREE.EdgesGeometry(geometry, 40);
+    geometries.push(geometry, edges);
 
-  const forearm = new THREE.Group();
-  part(forearm, across(0.21, 0.46));
-  part(forearm, beam(0.3, 0.3, 0.36, 0.4), 0, 0, -0.4);
-  part(forearm, along(0.17, 0.11, FOREARM - 0.1));
-  turntable.add(forearm);
+    // The depth pass hides the robot's own far side. It runs after the lights
+    // are drawn, so they still show through.
+    const passes = [new THREE.Mesh(geometry, depth), new THREE.Mesh(geometry, skin), new THREE.LineSegments(edges, line)];
+    passes.forEach((pass, i) => {
+      pass.renderOrder = 10 + i;
+      parent.add(pass);
+    });
+  }
 
-  const hand = new THREE.Group();
-  part(hand, across(0.12, 0.26));
-  part(hand, along(0.08, 0.08, HAND - 0.03));
-  part(hand, along(0.12, 0.12, 0.03), 0, 0, HAND - 0.03);
-  object.add(hand);
+  async function load() {
+    if (loading) return;
+    loading = true;
+    const response = await fetch(MODEL);
+    if (!response.ok) {
+      loading = false;
+      return;
+    }
+    const data = await response.arrayBuffer();
+    if (disposed) return;
+    // Header: vertex and triangle counts of the base and the six links.
+    const counts = new Uint32Array(data, 0, 14);
+    let at = counts.byteLength;
+    const vertices: Int16Array[] = [];
+    for (let i = 0; i < 7; i++) {
+      vertices.push(new Int16Array(data, at, counts[i * 2] * 3));
+      at += vertices[i].byteLength;
+    }
+    for (let i = 0; i < 7; i++) {
+      const index = new Uint16Array(data, at, counts[i * 2 + 1] * 3);
+      at += index.byteLength;
+      if (i === 0) addLink(object, [0, 0, 0], vertices[i], index);
+      else addLink(joints[i - 1], PIVOTS[i - 1], vertices[i], index);
+    }
+  }
 
-  function reach(tcp: THREE.Vector3) {
-    const wrist = tcp.clone().sub(BASE).divideScalar(SCALE);
-    wrist.z -= HAND;
-    hand.position.copy(wrist);
-    turntable.rotation.y = Math.atan2(wrist.x, wrist.z);
+  const arm = new THREE.Matrix4();
+  const spin = new THREE.Matrix4();
 
-    const forward = Math.hypot(wrist.x, wrist.z) - SHOULDER.forward;
-    const up = wrist.y - SHOULDER.height;
+  function reach(tcp: THREE.Vector3, turn: number) {
+    // Wrist center, in robot coordinates.
+    const x = (tcp.z - BASE.z) / SCALE - FLANGE;
+    const y = (tcp.x - BASE.x) / SCALE;
+    const z = (tcp.y - BASE.y) / SCALE;
+
+    const a1 = Math.atan2(y, x);
+    const forward = Math.hypot(x, y) - PIVOTS[1][0];
+    const up = z - PIVOTS[1][2];
     const distance = Math.hypot(forward, up);
     const bend = (UPPER_ARM ** 2 + distance ** 2 - FOREARM ** 2) / (2 * UPPER_ARM * distance);
     const lift = Math.atan2(up, forward) + Math.acos(THREE.MathUtils.clamp(bend, -1, 1));
-    const elbowForward = UPPER_ARM * Math.cos(lift);
-    const elbowUp = UPPER_ARM * Math.sin(lift);
+    const a2 = Math.PI / 2 - lift;
+    const slope = Math.atan2(up - UPPER_ARM * Math.sin(lift), forward - UPPER_ARM * Math.cos(lift));
+    const a3 = FOREARM_REST - slope - a2;
 
-    upperArm.rotation.x = -lift;
-    forearm.position.set(0, SHOULDER.height + elbowUp, SHOULDER.forward + elbowForward);
-    forearm.rotation.x = -Math.atan2(up - elbowUp, forward - elbowForward);
+    // What is left for the wrist, as turns about x, y and x again.
+    arm.makeRotationZ(a1).multiply(spin.makeRotationY(a2 + a3)).transpose();
+    const m = arm.elements; // column major
+    const side = m[2] <= 0 ? 1 : -1; // the solution that keeps A4 small
+    const a4 = Math.atan2(side * m[1], -side * m[2]);
+    const a5 = side * Math.acos(THREE.MathUtils.clamp(m[0], -1, 1));
+    const a6 = Math.atan2(side * m[4], side * m[8]) + turn;
+
+    joints[0].rotation.z = a1;
+    joints[1].rotation.y = a2;
+    joints[2].rotation.y = a3;
+    joints[3].rotation.x = a4;
+    joints[4].rotation.y = a5;
+    joints[5].rotation.x = a6;
   }
 
   return {
     object,
+    load,
     reach,
     dispose() {
+      disposed = true;
       for (const geometry of geometries) geometry.dispose();
       skin.dispose();
-      edge.dispose();
+      depth.dispose();
+      line.dispose();
     },
   };
 }

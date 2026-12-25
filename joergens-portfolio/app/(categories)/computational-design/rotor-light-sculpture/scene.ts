@@ -49,7 +49,7 @@ function edgeLights(perEdge: number): [number, string][] {
 // Where the camera looks from, and at what, with and without the robot.
 const VIEWS: Record<string, { from: [number, number, number]; at: [number, number, number]; distance: number }> = {
   sculpture: { from: [0.1, 0.05, 1], at: [0, 0, 0], distance: 3.9 },
-  robot: { from: [1, 0.22, 0.62], at: [0, -0.55, -1.15], distance: 6.8 },
+  robot: { from: [1, 0.22, 0.62], at: [0, -0.2, -1.15], distance: 7.6 },
 };
 
 interface Light {
@@ -205,7 +205,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
     pathMaterial.depthTest = false;
     pathMaterial.transparent = true;
     path = new LineSegments2(pathGeometry, pathMaterial);
-    path.renderOrder = 2;
+    path.renderOrder = 20;
     path.visible = robot.object.visible;
     group.add(path);
     trails.push((step) => (pathGeometry.instanceCount = step));
@@ -238,7 +238,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
     const [x, y] = centerAt(rotor, turnAt(t));
     tool.position.set(x, y, depthAt(t));
     tool.rotation.z = turnAt(t);
-    robot.reach(tool.position.clone().add(group.position));
+    robot.reach(tool.position.clone().add(group.position), turnAt(t));
   }
 
   // Start slowly, so the first pass around the polygon is easy to follow.
@@ -328,6 +328,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
       run();
     },
     showRobot(on) {
+      if (on) robot.load();
       robot.object.visible = on;
       if (path) path.visible = on;
       frameView(true);

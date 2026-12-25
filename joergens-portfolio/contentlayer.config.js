@@ -64,6 +64,15 @@ export const ComputationalProject = defineDocumentType(() => ({
       type: "boolean",
       description: "true when the project has its own page folder under app/(categories)/computational-design/",
     },
+    collaborators: {
+      type: 'list',
+      of: { type: 'string' },
+      description: "Names shown under the category in the facts table. Leave out for solo work.",
+    },
+    collaboratorsOn: {
+      type: "string",
+      description: "Optional: which part of the project the collaborators worked on, e.g. On the printed petals",
+    },
     title: {
       type: "string",
       required: true,

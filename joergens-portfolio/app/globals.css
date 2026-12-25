@@ -370,6 +370,15 @@ button:disabled {
   margin: 0;
 }
 
+.facts-line,
+.facts-note {
+  display: block;
+}
+
+.facts-note {
+  color: var(--muted);
+}
+
 .facts a {
   text-decoration: underline;
   text-underline-offset: 3px;

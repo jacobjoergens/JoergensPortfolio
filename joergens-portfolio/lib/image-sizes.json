@@ -35,38 +35,6 @@
   2260,
   2614
  ],
- "/images/behavioral-fabrication/airdraw.webp": [
-  1000,
-  800
- ],
- "/images/behavioral-fabrication/creases.webp": [
-  720,
-  338
- ],
- "/images/behavioral-fabrication/discs.jpg": [
-  2000,
-  680
- ],
- "/images/behavioral-fabrication/lamp-pattern.png": [
-  1317,
-  773
- ],
- "/images/behavioral-fabrication/lamps.webp": [
-  1260,
-  772
- ],
- "/images/behavioral-fabrication/petals.jpg": [
-  1280,
-  718
- ],
- "/images/behavioral-fabrication/strips.webp": [
-  1150,
-  278
- ],
- "/images/behavioral-fabrication/toolpaths.png": [
-  1600,
-  744
- ],
  "/images/blueTable/blue-1.JPG": [
   3800,
   3983
@@ -115,6 +83,30 @@
   6000,
   4000
  ],
+ "/images/drawing-in-the-air/airdraw.webp": [
+  1000,
+  800
+ ],
+ "/images/drawing-in-the-air/cover.jpg": [
+  1000,
+  800
+ ],
+ "/images/folded-paper-lamps/cover.png": [
+  1260,
+  945
+ ],
+ "/images/folded-paper-lamps/creases.webp": [
+  720,
+  338
+ ],
+ "/images/folded-paper-lamps/lamp-pattern.png": [
+  1317,
+  773
+ ],
+ "/images/folded-paper-lamps/lamps.webp": [
+  1260,
+  772
+ ],
  "/images/me.jpg": [
   2268,
   3036
@@ -122,6 +114,22 @@
  "/images/min-rect-example.png": [
   1152,
   1010
+ ],
+ "/images/printed-wood-petals/discs.jpg": [
+  2000,
+  680
+ ],
+ "/images/printed-wood-petals/petals.jpg": [
+  1280,
+  718
+ ],
+ "/images/printed-wood-petals/strips.webp": [
+  1150,
+  278
+ ],
+ "/images/printed-wood-petals/toolpaths.png": [
+  1600,
+  744
  ],
  "/images/research/5-Azacytidine.png": [
   722,

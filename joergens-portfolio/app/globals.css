@@ -299,7 +299,7 @@ button:disabled {
   display: block;
 }
 
-/* Very wide images (diagrams, animations) shrink on phones instead of being cropped. */
+/* Very wide images and animations shrink on phones instead of being cropped. */
 .gallery-wide {
   background: none;
 }

@@ -1,0 +1,24 @@
+---
+title: "Zenith Lookout"
+year: "2026"
+cover: /images/zenith-lookout/downhill.jpg
+images:
+  - /images/zenith-lookout/downhill.jpg
+  - /images/zenith-lookout/uphill.jpg
+  - /images/zenith-lookout/valley.jpg
+---
+A looping timber lookout, about 30 m across, for a hillside in Canela in the south of Brazil. Made with Thiago Egers and Paula von Houwald.
+
+The slope changes a lot across the site, so instead of drawing one fixed shape we made a tool that fits the loop to wherever it is placed. It starts with a circle on the terrain, reads the curvature and height lines around it, and bends the circle to follow them. A physics simulation in Kangaroo then smooths the path and keeps it gentle enough to walk.
+
+<Figure src="/images/zenith-lookout/form-finding.gif" width="1600" height="990" caption="From a circle on the terrain to the deck, its cables and the structural analysis." alt="Animated steps over contour lines: a circle, two guide lines, the reshaped loop, the deck with cables to an inner ring, and a stress plot"/>
+
+The deck is made of CLT panels. We first held it up with timber trusses and steel cables, and compared four truss types in Karamba3D by how much they moved and how much they weighed.
+
+<Figure src="/images/zenith-lookout/trusses.png" width="1850" height="520" caption="The four truss types. We chose D." alt="Four truss options labelled A to D, each shown along a piece of the loop and in section"/>
+
+<Figure src="/images/zenith-lookout/truss-version.jpg" width="1920" height="1080" caption="The version with trusses." alt="Render of the lookout on a grassy slope, standing on short columns with trusses under the deck"/>
+
+In the last version the trusses are gone. Cables run from the deck to a ring in the middle instead.
+
+Final project for Form and Structure in the ITECH program at the University of Stuttgart.

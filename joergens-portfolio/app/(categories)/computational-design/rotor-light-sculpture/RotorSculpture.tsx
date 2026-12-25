@@ -12,7 +12,8 @@ const SHAPES: [number, string][] = [
   [8, "Octagon"],
 ];
 
-// Colored lights along each edge of the rotor. 5 is the original.
+// Colored lights along each edge of the rotor. 5 is the 12-light
+// version from the project, for the triangle.
 const DENSITIES = [5, 10, 20, 40];
 
 // The sculpture drawn by the rotor of a chosen polygon.
@@ -21,7 +22,8 @@ export default function RotorSculpture() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<SculptureScene | null>(null);
   const [sides, setSides] = useState(3);
-  const [perEdge, setPerEdge] = useState(DENSITIES[0]);
+  const [perEdge, setPerEdge] = useState(40);
+  const [robot, setRobot] = useState(false);
   const chosen = useRef({ sides, perEdge });
 
   useEffect(() => {
@@ -43,6 +45,11 @@ export default function RotorSculpture() {
     setSides(n);
     setPerEdge(density);
     scene.current?.draw(n, density, restart);
+  };
+
+  const toggleRobot = () => {
+    scene.current?.showRobot(!robot);
+    setRobot(!robot);
   };
 
   const name = SHAPES.find(([n]) => n === sides)![1].toLowerCase();
@@ -67,6 +74,11 @@ export default function RotorSculpture() {
               {n}
             </button>
           ))}
+        </div>
+        <div className={styles.shapes}>
+          <button type="button" aria-pressed={robot} onClick={toggleRobot}>
+            Robot and TCP path
+          </button>
         </div>
         <button type="button" onClick={() => draw(sides, perEdge, true)}>
           Draw again

@@ -3,6 +3,7 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { createOrbit, attachViewerChrome, markHomeView } from "@/components/three/viewer";
+import { createRobot } from "./robot";
 import { centerAt, cornerPoints, createRotor, edgePoint, outline, place, polygon, type Vec2 } from "@/lib/geometry/rotor";
 
 const LAYERS = 10; // times the polygon is drawn
@@ -45,6 +46,12 @@ function edgeLights(perEdge: number): [number, string][] {
   });
 }
 
+// Where the camera looks from, and at what, with and without the robot.
+const VIEWS: Record<string, { from: [number, number, number]; at: [number, number, number]; distance: number }> = {
+  sculpture: { from: [0.1, 0.05, 1], at: [0, 0, 0], distance: 3.9 },
+  robot: { from: [1, 0.22, 0.62], at: [0, -0.55, -1.15], distance: 6.8 },
+};
+
 interface Light {
   point: Vec2;
   color: string;
@@ -54,6 +61,7 @@ interface Light {
 export interface SculptureScene {
   // Keeps the current progress unless `restart` is set.
   draw(sides: number, perEdge: number, restart: boolean): void;
+  showRobot(on: boolean): void;
   dispose(): void;
 }
 
@@ -66,12 +74,17 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
   const controls = createOrbit(camera, canvas, { pan: false });
   controls.minDistance = 1.5;
-  controls.maxDistance = 12;
+  controls.maxDistance = 16;
   attachViewerChrome(container, controls, camera);
 
   const dotGeometry = new THREE.SphereGeometry(1, 16, 12);
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const robot = createRobot();
+  robot.object.visible = false;
+  scene.add(robot.object);
+
+  let path: LineSegments2 | null = null;
   let group = new THREE.Group();
   let trails: ((step: number) => void)[] = [];
   let tool = new THREE.Group();
@@ -83,7 +96,8 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
   let visible = true;
 
   const turnAt = (t: number) => (t * LAYERS * Math.PI * 2) / rotor.corners;
-  const depthAt = (t: number) => (t - 0.5) * DEPTH;
+  // Front to back: the robot pulls the tool towards itself.
+  const depthAt = (t: number) => (0.5 - t) * DEPTH;
 
   function lineMaterial(color: string, width: number) {
     const material = new LineMaterial({ color: new THREE.Color(color).getHex(), linewidth: width });
@@ -179,6 +193,23 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
       }
     }
 
+    // The path of the tool center point, drawn over the lights.
+    const pathGeometry = new LineSegmentsGeometry();
+    pathGeometry.setPositions(
+      centers.slice(1).flatMap(([x, y], i) => [
+        centers[i][0], centers[i][1], depthAt(i / steps),
+        x, y, depthAt((i + 1) / steps),
+      ])
+    );
+    const pathMaterial = lineMaterial("#ffffff", 2.5);
+    pathMaterial.depthTest = false;
+    pathMaterial.transparent = true;
+    path = new LineSegments2(pathGeometry, pathMaterial);
+    path.renderOrder = 2;
+    path.visible = robot.object.visible;
+    group.add(path);
+    trails.push((step) => (pathGeometry.instanceCount = step));
+
     const shape = outline(rotor);
     const loop = shape.flatMap((p, i) => {
       const q = shape[(i + 1) % shape.length];
@@ -207,6 +238,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
     const [x, y] = centerAt(rotor, turnAt(t));
     tool.position.set(x, y, depthAt(t));
     tool.rotation.z = turnAt(t);
+    robot.reach(tool.position.clone().add(group.position));
   }
 
   // Start slowly, so the first pass around the polygon is easy to follow.
@@ -220,6 +252,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
       elapsed += delta;
       show(progress());
     }
+    if (move) move(now);
     controls.update();
     renderer.render(scene, camera);
   }
@@ -230,6 +263,35 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
+
+  // Goes to the view for the current mode, which "Reset view" then returns to.
+  let move: ((now: number) => void) | null = null;
+  function frameView(animate: boolean) {
+    const view = robot.object.visible ? VIEWS.robot : VIEWS.sculpture;
+    const toTarget = new THREE.Vector3(...view.at);
+    const toPosition = new THREE.Vector3(...view.from)
+      .normalize()
+      .multiplyScalar(view.distance / Math.min(1, camera.aspect))
+      .add(toTarget);
+    const arrive = () => {
+      move = null;
+      camera.position.copy(toPosition);
+      controls.target.copy(toTarget);
+      markHomeView(controls);
+    };
+    if (!animate || still) return arrive();
+    const fromTarget = controls.target.clone();
+    const fromPosition = camera.position.clone();
+    const start = performance.now();
+    move = (now) => {
+      const t = Math.min(1, Math.max(0, now - start) / 900);
+      const k = t * t * (3 - 2 * t);
+      camera.position.lerpVectors(fromPosition, toPosition, k);
+      controls.target.lerpVectors(fromTarget, toTarget, k);
+      if (t === 1) arrive();
+    };
+  }
+  controls.addEventListener("start", () => (move = null));
 
   let framed = 0;
   function resize() {
@@ -246,10 +308,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
     // Fit the sculpture again when the proportions change.
     if (Math.abs(camera.aspect - framed) > 0.01) {
       framed = camera.aspect;
-      const distance = 3.9 / Math.min(1, camera.aspect);
-      camera.position.set(0.1, 0.05, 1).normalize().multiplyScalar(distance);
-      controls.target.set(0, 0, 0);
-      markHomeView(controls);
+      frameView(false);
     }
   }
 
@@ -268,11 +327,17 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
       show(progress());
       run();
     },
+    showRobot(on) {
+      robot.object.visible = on;
+      if (path) path.visible = on;
+      frameView(true);
+    },
     dispose() {
       cancelAnimationFrame(frame);
       resizing.disconnect();
       watching.disconnect();
       clear();
+      robot.dispose();
       dotGeometry.dispose();
       controls.dispose();
       renderer.dispose();

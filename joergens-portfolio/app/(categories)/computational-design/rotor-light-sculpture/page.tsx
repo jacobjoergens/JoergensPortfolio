@@ -9,10 +9,10 @@ import { getNeighbours, getProject } from "@/lib/projects";
 import RotorSculpture from "./RotorSculpture";
 import styles from "styles/pages/rotor.module.css";
 
-export const metadata = { title: "Ghost in the Triangle · Jacob Joergens" };
+export const metadata = { title: "Rotor Light Sculpture · Jacob Joergens" };
 
 export default function Page() {
-  const project = getProject("computational-design", "ghost-in-the-triangle");
+  const project = getProject("computational-design", "rotor-light-sculpture");
   if (!project) notFound();
   const { previous, next } = getNeighbours(project);
 

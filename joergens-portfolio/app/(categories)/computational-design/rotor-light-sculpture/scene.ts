@@ -65,7 +65,7 @@ export interface SculptureScene {
   dispose(): void;
 }
 
-export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): SculptureScene {
+export function createScene(container: HTMLElement, canvas: HTMLCanvasElement, withRobot: boolean): SculptureScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x000000);
@@ -81,7 +81,8 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const robot = createRobot();
-  robot.object.visible = false;
+  robot.object.visible = withRobot;
+  if (withRobot) robot.load();
   scene.add(robot.object);
 
   let path: LineSegments2 | null = null;

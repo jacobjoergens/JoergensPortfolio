@@ -23,14 +23,14 @@ export default function RotorSculpture() {
   const scene = useRef<SculptureScene | null>(null);
   const [sides, setSides] = useState(3);
   const [perEdge, setPerEdge] = useState(40);
-  const [robot, setRobot] = useState(false);
-  const chosen = useRef({ sides, perEdge });
+  const [robot, setRobot] = useState(true);
+  const chosen = useRef({ sides, perEdge, robot });
 
   useEffect(() => {
     let cancelled = false;
     import("./scene").then(({ createScene }) => {
       if (cancelled || !container.current || !canvas.current) return;
-      scene.current = createScene(container.current, canvas.current);
+      scene.current = createScene(container.current, canvas.current, chosen.current.robot);
       scene.current.draw(chosen.current.sides, chosen.current.perEdge, true);
     });
     return () => {
@@ -41,13 +41,14 @@ export default function RotorSculpture() {
   }, []);
 
   const draw = (n: number, density: number, restart: boolean) => {
-    chosen.current = { sides: n, perEdge: density };
+    chosen.current = { ...chosen.current, sides: n, perEdge: density };
     setSides(n);
     setPerEdge(density);
     scene.current?.draw(n, density, restart);
   };
 
   const toggleRobot = () => {
+    chosen.current.robot = !robot;
     scene.current?.showRobot(!robot);
     setRobot(!robot);
   };

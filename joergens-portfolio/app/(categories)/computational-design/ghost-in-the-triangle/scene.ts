@@ -20,6 +20,31 @@ const EDGE_LIGHTS: [number, string][] = [
   [0.71, "#ff5500"],
 ];
 
+// Ramp for denser versions: yellow in the middle of an edge, through the
+// orange and red above, to a deep red at the corners.
+const RAMP: [number, THREE.Color][] = [
+  [0, new THREE.Color("#ffff00")],
+  [0.105, new THREE.Color("#ffa500")],
+  [0.21, new THREE.Color("#ff5500")],
+  [0.5, new THREE.Color("#e00020")],
+];
+
+function rampColor(fraction: number) {
+  const d = Math.abs(fraction - 0.5);
+  const i = Math.max(1, RAMP.findIndex(([stop]) => d <= stop));
+  const [from, a] = RAMP[i - 1];
+  const [to, b] = RAMP[i];
+  return a.clone().lerp(b, (d - from) / (to - from));
+}
+
+function edgeLights(perEdge: number): [number, string][] {
+  if (perEdge === EDGE_LIGHTS.length) return EDGE_LIGHTS;
+  return Array.from({ length: perEdge }, (_, i) => {
+    const fraction = (i + 1) / (perEdge + 1);
+    return [fraction, `#${rampColor(fraction).getHexString()}`];
+  });
+}
+
 interface Light {
   point: Vec2;
   color: string;
@@ -27,7 +52,8 @@ interface Light {
 }
 
 export interface SculptureScene {
-  draw(sides: number): void;
+  // Keeps the current progress unless `restart` is set.
+  draw(sides: number, perEdge: number, restart: boolean): void;
   dispose(): void;
 }
 
@@ -47,7 +73,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let group = new THREE.Group();
-  let trails: { geometry: LineSegmentsGeometry; perStep: number }[] = [];
+  let trails: ((step: number) => void)[] = [];
   let tool = new THREE.Group();
   let rotor = createRotor(3, Math.cos(Math.PI / 3));
   let steps = 0;
@@ -74,7 +100,57 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
     });
   }
 
-  function build(sides: number) {
+  // Lights of one color, as lines with a width in pixels.
+  function wideTrail(set: Light[], centers: Vec2[]) {
+    const geometry = new LineSegmentsGeometry();
+    geometry.setPositions(trailPositions(set, centers));
+    group.add(new LineSegments2(geometry, lineMaterial(set[0].color, set[0].white ? 1.8 : 1)));
+    trails.push((step) => (geometry.instanceCount = step * set.length));
+  }
+
+  // Many lights, as hairlines that add up where they cross.
+  function fineTrail(set: Light[], centers: Vec2[]) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(trailPositions(set, centers), 3));
+    const colors = new Float32Array(steps * set.length * 6);
+    const row = new Float32Array(set.flatMap(({ color }) => {
+      const { r, g, b } = new THREE.Color(color);
+      return [r, g, b, r, g, b];
+    }));
+    for (let i = 0; i < steps; i++) colors.set(row, i * row.length);
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const material = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 3.4 / Math.pow(set.length / rotor.corners, 0.9),
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const lines = new THREE.LineSegments(geometry, material);
+    lines.frustumCulled = false;
+    group.add(lines);
+    trails.push((step) => geometry.setDrawRange(0, step * set.length * 2));
+  }
+
+  // Segments ordered in time, so drawing the first few steps shows the
+  // sculpture part way through.
+  function trailPositions(set: Light[], centers: Vec2[]) {
+    const positions = new Float32Array(steps * set.length * 6);
+    let o = 0;
+    for (let i = 0; i < steps; i++) {
+      for (const light of set) {
+        for (const at of [i, i + 1]) {
+          const [x, y] = place(light.point, turnAt(at / steps), centers[at]);
+          positions[o++] = x;
+          positions[o++] = y;
+          positions[o++] = depthAt(at / steps);
+        }
+      }
+    }
+    return positions;
+  }
+
+  function build(sides: number, perEdge: number) {
     clear();
     group = new THREE.Group();
     tool = new THREE.Group();
@@ -83,36 +159,24 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
 
     const lights: Light[] = cornerPoints(rotor).map((point) => ({ point, color: "#ffffff", white: true }));
     for (let k = 0; k < rotor.corners; k++) {
-      for (const [fraction, color] of EDGE_LIGHTS) {
+      for (const [fraction, color] of edgeLights(perEdge)) {
         lights.push({ point: edgePoint(rotor, k, fraction), color, white: false });
       }
     }
 
     // A multiple of `sides`, so samples land where a corner meets a new side.
-    const perLayer = sides * Math.round(160 / sides);
+    const dense = perEdge > EDGE_LIGHTS.length;
+    const perLayer = sides * Math.round((dense ? 100 : 160) / sides);
     steps = perLayer * LAYERS;
     const centers = Array.from({ length: steps + 1 }, (_, i) => centerAt(rotor, turnAt(i / steps)));
 
-    // One set of segments per color, ordered in time, so drawing the first
-    // few steps of a set shows the sculpture part way through.
-    for (const color of Array.from(new Set(lights.map((l) => l.color)))) {
-      const set = lights.filter((l) => l.color === color);
-      const positions = new Float32Array(steps * set.length * 6);
-      let o = 0;
-      for (let i = 0; i < steps; i++) {
-        for (const light of set) {
-          for (const at of [i, i + 1]) {
-            const [x, y] = place(light.point, turnAt(at / steps), centers[at]);
-            positions[o++] = x;
-            positions[o++] = y;
-            positions[o++] = depthAt(at / steps);
-          }
-        }
+    wideTrail(lights.filter((l) => l.white), centers);
+    const colored = lights.filter((l) => !l.white);
+    if (dense) fineTrail(colored, centers);
+    else {
+      for (const color of Array.from(new Set(colored.map((l) => l.color)))) {
+        wideTrail(colored.filter((l) => l.color === color), centers);
       }
-      const geometry = new LineSegmentsGeometry();
-      geometry.setPositions(positions);
-      group.add(new LineSegments2(geometry, lineMaterial(color, set[0].white ? 1.8 : 1)));
-      trails.push({ geometry, perStep: set.length });
     }
 
     const shape = outline(rotor);
@@ -125,7 +189,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
     tool.add(new LineSegments2(outlineGeometry, lineMaterial("#808080", 2)));
     for (const light of lights) {
       const dot = new THREE.Mesh(dotGeometry, new THREE.MeshBasicMaterial({ color: light.color }));
-      dot.scale.setScalar(light.white ? DOT.white : DOT.color);
+      dot.scale.setScalar(light.white ? DOT.white : dense ? DOT.color * 0.6 : DOT.color);
       dot.position.set(light.point[0], light.point[1], 0);
       tool.add(dot);
     }
@@ -139,7 +203,7 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
 
   function show(t: number) {
     const done = Math.floor(t * steps);
-    for (const { geometry, perStep } of trails) geometry.instanceCount = done * perStep;
+    for (const reveal of trails) reveal(done);
     const [x, y] = centerAt(rotor, turnAt(t));
     tool.position.set(x, y, depthAt(t));
     tool.rotation.z = turnAt(t);
@@ -198,9 +262,9 @@ export function createScene(container: HTMLElement, canvas: HTMLCanvasElement): 
   watching.observe(container);
 
   return {
-    draw(sides) {
-      build(sides);
-      elapsed = still ? DURATION : 0;
+    draw(sides, perEdge, restart) {
+      build(sides, perEdge);
+      if (restart) elapsed = still ? DURATION : 0;
       show(progress());
       run();
     },

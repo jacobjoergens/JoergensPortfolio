@@ -10,6 +10,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 NAMES=['bunny','dachshund','cow','fox']
 S=10.   # grid cell size
 K=5     # samples per cell edge
+FS=12   # samples per edge of a cube face, for contact between blocks
 def norm(t):
     t=t.copy()
     t.apply_scale((250000/t.volume)**(1/3));b=t.bounds
@@ -29,6 +30,19 @@ def label(n,p):
     if n=='fox':
         L[(z>76)&(x<-74)]=H; L[(z>104)&(x<-76)&(np.abs(y)>4)]=E; L[(z<50)&(x<47)]=F
     return L
+def faces(v,f):
+    """Which parts of the six cube faces the block covers, as FxF samples (axis, side, i, j)."""
+    u=(np.arange(FS)+.5)/FS-.5;g=np.stack(np.meshgrid(u,u,indexing='ij'),-1).reshape(-1,2)
+    out=np.zeros((3,2,FS*FS),bool)
+    for ax in range(3):
+        for side in (0,1):
+            T=v[f];T=T[(np.abs(T[:,:,ax]-(side-.5))<1e-5).all(1)][:,:,[a for a in range(3) if a!=ax]]
+            for a,b,c in T:
+                d=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+                if abs(d)<1e-10: continue
+                q=g-a;s=(q[:,0]*(c[1]-a[1])-q[:,1]*(c[0]-a[0]))/d;t=((b[0]-a[0])*q[:,1]-(b[1]-a[1])*q[:,0])/d
+                out[ax,side]|=(s>=0)&(t>=0)&(s+t<=1)
+    return out.reshape(3,2,FS,FS)
 if __name__=='__main__':
     out={}
     for n,t in animals().items():
@@ -58,8 +72,16 @@ if __name__=='__main__':
             x=trimesh.boolean.intersection([t,bx],engine='manifold')
             if len(x.faces)==0 or x.volume<.004*S**3: continue
             sl=tuple(slice(o[d]+i[d]*K,o[d]+i[d]*K+K) for d in range(3))
-            oc=occ[sl]; l=np.bincount(lab[sl][oc] if oc.any() else label(n,x.center_mass[None]),minlength=4).argmax()
-            ps.append(dict(cell=i,label=int(l),occ=oc,vol=x.volume/S**3,v=(x.vertices-lo_-S/2)/S,f=x.faces))
+            pts=P.reshape(*N0,3)[sl].reshape(-1,3);full=occ[sl]
+            # a cell can hold separate bits (two ears, say): each one is its own block
+            parts=trimesh.graph.connected_components(x.face_adjacency,nodes=np.arange(len(x.faces)),min_len=1)
+            for fs in parts:
+                y=x.submesh([fs],append=True) if len(parts)>1 else x
+                if y.volume<.004*S**3: continue
+                oc=full if len(parts)==1 else full&y.contains(pts).reshape(K,K,K)
+                l=np.bincount(lab[sl][oc] if oc.any() else label(n,y.center_mass[None]),minlength=4).argmax()
+                v=(y.vertices-lo_-S/2)/S
+                ps.append(dict(cell=i,label=int(l),occ=oc,vol=y.volume/S**3,v=v,f=y.faces,faces=faces(v,y.faces)))
         mn=np.min([p['cell'] for p in ps],0)
         for p in ps:p['cell']=p['cell']-mn
         org=org+mn*S

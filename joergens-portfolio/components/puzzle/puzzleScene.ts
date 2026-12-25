@@ -36,6 +36,9 @@ export function createPuzzleScene(container: HTMLElement, canvas: HTMLCanvasElem
   attachViewerChrome(container, controls, camera, { hint: "Drag to orbit" });
 
   const blocks = LABEL_COLORS.map((color) => new THREE.MeshLambertMaterial({ color }));
+  // Blocks that end up unused turn grey, so they don't read as loose pieces.
+  const spare = LABEL_COLORS.map((color) => new THREE.MeshLambertMaterial({ color }));
+  const spareColor = new THREE.Color("#c9c9c4");
   const ghostMaterial = new THREE.MeshLambertMaterial({ color: "#8a8a86", transparent: true, opacity: 0.16, depthWrite: false });
 
   let world: THREE.Group | null = null;
@@ -74,6 +77,7 @@ export function createPuzzleScene(container: HTMLElement, canvas: HTMLCanvasElem
       f.mesh.position.z += Math.sin(Math.PI * k) * lift;
       f.mesh.quaternion.identity().slerp(f.turn, k);
     }
+    spare.forEach((m, i) => m.color.copy(blocks[i].color).lerp(spareColor, ease(Math.max(0, p - 0.7) / 0.3)));
     dirty = true;
   }
 
@@ -150,8 +154,8 @@ export function createPuzzleScene(container: HTMLElement, canvas: HTMLCanvasElem
     const steps = manifest.assemblies[key].steps;
     const order = new Map(steps.map((s, i) => [s[0], i]));
     source.info.pieces.forEach(([label, x, y, z], i) => {
-      const mesh = new THREE.Mesh(flat(source.pieces[i]), blocks[label]);
       const n = order.get(i);
+      const mesh = new THREE.Mesh(flat(source.pieces[i]), (n === undefined ? spare : blocks)[label]);
       if (n === undefined) {
         // not needed: stays where it was
         mesh.position.set(x, y, z);
@@ -206,7 +210,7 @@ export function createPuzzleScene(container: HTMLElement, canvas: HTMLCanvasElem
       observer.disconnect();
       controls.dispose();
       clear();
-      [...blocks, ghostMaterial].forEach((m) => m.dispose());
+      [...blocks, ...spare, ghostMaterial].forEach((m) => m.dispose());
       renderer.dispose();
       container.querySelector(".viewer-chrome")?.remove();
     },

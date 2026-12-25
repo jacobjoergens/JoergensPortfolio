@@ -18,10 +18,13 @@ for n,a in out.items():
 for s,t,steps,m in res:
     lab=[p['label'] for p in out[s]['pieces']];at={tuple(x[1:4]):lab[x[0]] for x in steps}
     assert len({x[0] for x in steps})==len(steps)==len(at)
-    seen=set()
-    for x in steps:                      # connected as built, and every neighbour allowed
-        c=x[1:4];nb=[tuple(np.add(c,d)) for d in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))]
-        assert not seen or any(k in seen for k in nb); seen.add(tuple(c))
+    seen=set();blocks=out[s]['pieces'];placed={tuple(x[1:4]):x for x in steps}
+    F=rotated_faces(blocks)
+    for x in steps:                      # every block touches one placed before it, and every neighbour is allowed
+        c=x[1:4];nb=[tuple(int(v) for v in np.add(c,d)) for d in N6]
+        touch=[(F[x[0],x[4],k]*F[placed[n][0],placed[n][4],int(np.where((N6==-d).all(1))[0][0])]).mean() for k,(d,n) in enumerate(zip(N6,nb)) if n in seen]
+        assert not seen or max(touch,default=0)>=TOUCH-1e-6,'floating block'
+        seen.add(tuple(c))
         assert all(OK[at[tuple(c)],at[k]] for k in nb if k in at)
     man['assemblies'][f'{s}-{t}']=dict(match=m['score'],steps=steps);print(s,t,m)
 json.dump(man,open(f'{D}/puzzle.json','w'),separators=(',',':'))

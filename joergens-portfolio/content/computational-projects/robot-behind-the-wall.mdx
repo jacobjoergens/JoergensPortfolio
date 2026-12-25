@@ -1,0 +1,13 @@
+---
+title: "Robot Behind the Wall"
+year: "2026"
+cover: /images/robot-behind-the-wall/cover.jpg
+images:
+  - /images/robot-behind-the-wall/corridor.webp
+  - /images/robot-behind-the-wall/following.webp
+---
+A person walks along one side of a wall, and a small robot drives along the other side to stay level with them. Through a HoloLens headset, the person sees a model of the robot at its real position, as if the wall weren't there. In the first clip, the view goes around the corner to the real robot in the corridor.
+
+The robot is a TurtleBot 4. It uses its lidar to keep its distance from the wall, and a printed marker on the floor places the model in the headset's view.
+
+We first tried to guide the robot by radio alone. The person carried a small transmitter, and two receivers on the robot's mast compared how strong the signal was in front and behind. That was too unreliable, and the robot tended to back away. Following the position of the headset worked better. In the last six walks, the robot was 4 to 10 cm off on average, measured against the headset's own position.

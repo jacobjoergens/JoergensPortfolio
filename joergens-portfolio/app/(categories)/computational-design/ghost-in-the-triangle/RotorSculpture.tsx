@@ -12,20 +12,24 @@ const SHAPES: [number, string][] = [
   [8, "Octagon"],
 ];
 
+// Colored lights along each edge of the rotor. 5 is the original.
+const DENSITIES = [5, 10, 20, 40];
+
 // The sculpture drawn by the rotor of a chosen polygon.
 export default function RotorSculpture() {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<SculptureScene | null>(null);
   const [sides, setSides] = useState(3);
-  const chosen = useRef(sides);
+  const [perEdge, setPerEdge] = useState(DENSITIES[0]);
+  const chosen = useRef({ sides, perEdge });
 
   useEffect(() => {
     let cancelled = false;
     import("./scene").then(({ createScene }) => {
       if (cancelled || !container.current || !canvas.current) return;
       scene.current = createScene(container.current, canvas.current);
-      scene.current.draw(chosen.current);
+      scene.current.draw(chosen.current.sides, chosen.current.perEdge, true);
     });
     return () => {
       cancelled = true;
@@ -34,10 +38,11 @@ export default function RotorSculpture() {
     };
   }, []);
 
-  const draw = (n: number) => {
-    chosen.current = n;
+  const draw = (n: number, density: number, restart: boolean) => {
+    chosen.current = { sides: n, perEdge: density };
     setSides(n);
-    scene.current?.draw(n);
+    setPerEdge(density);
+    scene.current?.draw(n, density, restart);
   };
 
   const name = SHAPES.find(([n]) => n === sides)![1].toLowerCase();
@@ -50,12 +55,20 @@ export default function RotorSculpture() {
       <div className={styles.controls}>
         <div className={styles.shapes} role="group" aria-label="Shape">
           {SHAPES.map(([n, label]) => (
-            <button key={n} type="button" aria-pressed={n === sides} onClick={() => draw(n)}>
+            <button key={n} type="button" aria-pressed={n === sides} onClick={() => draw(n, perEdge, true)}>
               {label}
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => draw(sides)}>
+        <div className={styles.shapes} role="group" aria-label="Lights per edge">
+          <span>Lights per edge</span>
+          {DENSITIES.map((n) => (
+            <button key={n} type="button" aria-pressed={n === perEdge} onClick={() => draw(sides, n, false)}>
+              {n}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={() => draw(sides, perEdge, true)}>
           Draw again
         </button>
       </div>

@@ -1,6 +1,6 @@
 """Step 3: check the assemblies and write the files the page loads."""
 import pickle,json,numpy as np,os
-from assemble import HERE, R,OK
+from assemble import HERE,R,OK,N6,TOUCH,rotated_faces
 S,out=pickle.load(open(f'{HERE}/blocks.pkl','rb'));res=pickle.load(open(f'{HERE}/assemblies.pkl','rb'))
 D=os.path.join(HERE,'../../public/models/3d-puzzle');os.makedirs(D,exist_ok=True)
 Q=20000

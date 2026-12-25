@@ -1,0 +1,118 @@
+.puzzle {
+  padding: 0 var(--pad);
+  margin-bottom: 40px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 56px;
+  padding-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.row button {
+  color: var(--muted);
+}
+
+.row button[aria-pressed="true"],
+.row button:hover {
+  color: var(--ink);
+}
+
+.row button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.view {
+  position: relative;
+  height: min(60vh, 620px);
+  border: 1px solid var(--rule);
+}
+
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.view canvas:active {
+  cursor: grabbing;
+}
+
+.status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0 6px;
+}
+
+.play {
+  min-width: 3.5em;
+  text-align: left;
+}
+
+.controls input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 32px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.notes p {
+  margin: 0;
+}
+
+.notes ul {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notes li span {
+  width: 10px;
+  height: 10px;
+}
+
+@media (max-width: 800px) {
+  .label {
+    min-width: 5.5em;
+  }
+
+  .view {
+    height: min(62vh, 115vw);
+  }
+}

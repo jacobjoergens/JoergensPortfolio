@@ -299,6 +299,15 @@ button:disabled {
   display: block;
 }
 
+/* Very wide images (diagrams, animations) shrink on phones instead of being cropped. */
+.gallery-wide {
+  background: none;
+}
+
+.gallery-wide img {
+  object-fit: contain;
+}
+
 .gallery-single .gallery-item {
   max-width: calc(100vw - 2 * var(--pad));
 }

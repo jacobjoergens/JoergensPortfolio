@@ -1,0 +1,26 @@
+---
+title: "3D Puzzle"
+year: "2026"
+cover: /images/3d-puzzle/print-1.jpg
+images:
+  - /images/3d-puzzle/wiener_4.gif
+  - /images/3d-puzzle/print-1.jpg
+  - /images/3d-puzzle/print-2.jpg
+  - /images/3d-puzzle/print-3.jpg
+  - /images/3d-puzzle/print-4.jpg
+---
+How closely can you match a target shape when you can only use a fixed set of reclaimed parts? We tested the question by cutting up the Stanford bunny and reassembling the pieces into a wiener dog.
+
+The bunny is divided along a grid into blocks, either plain boxes or pieces that keep the surface of the original mesh. The blocks can then be put together at random or steered towards a target shape.
+
+<Figure src="/images/3d-puzzle/assembly-goal.png" width="1600" height="678" caption="The bunny as boxes, assembled without a goal (left) and with one (right)." alt="A bunny made of coloured boxes, with a random pile of the same boxes on its left and a wiener dog made from them on its right"/>
+
+Each block belongs to the ears, head, body or feet, and that decides what it can sit next to. Head blocks connect to ears, and body blocks connect to head and feet, but feet never connect to head or ears. For the physical blocks, we translated these rules into ridge patterns that only fit their permitted neighbours.
+
+<Figure src="/images/3d-puzzle/connections.png" width="450" height="600" caption="Connection patterns for the four block types." alt="Four square plates with different ridge patterns, labelled ears, head, body and feet"/>
+
+To build towards the dog, a beam search keeps several partial assemblies going at once and scores each one by how well it fills the target.
+
+<Figure src="/images/3d-puzzle/beam-search.png" width="1600" height="787" caption="Two assemblies from the beam search, scoring 0.52 and 0.71." alt="Two rows of four steps, each filling the outline of a wiener dog with green blocks"/>
+
+Group project for Computational Design in the ITECH program at the University of Stuttgart.

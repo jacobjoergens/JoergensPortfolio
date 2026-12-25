@@ -6,12 +6,13 @@ import { camera, compute, controls, init, zoomCameraToSelection, rhinoToThree, s
 import { setInitValues, showPartition, switchDegSet, createListeners, removeListeners, lengthDegSet } from "./threeUI.js";
 import { removeCassette, removeUnit, setMapUpdateCallback } from '../mass-timber-typology/interact.js';
 import GraphCarousel from "@/components/layout/GraphCarousel";
-import { ArrowRightIcon, ArrowLeftIcon, ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
-import Link from "next/link.js";
-import Footer from "@/components/layout/Footer";
+import { ArrowRightIcon, ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { reset, crvPoints, curves } from "./drawCurve.js";
 import { Mdx } from '@/components/mdx-components';
-import { allComputationalProjects } from 'contentlayer/generated';
+import ProjectHeader from '@/components/site/ProjectHeader';
+import ProjectNav from '@/components/site/ProjectNav';
+import Facts, { projectFacts } from '@/components/site/Facts';
+import { getProject, getNeighbours } from '@/lib/projects';
 import Spinner from "@/components/layout/Spinner";
 import GUI from "@/components/layout/minrectGUI.js";
 import dotenv from 'dotenv';
@@ -56,11 +57,6 @@ function getCardinalAbbreviation(number: number): string {
     return `${number}${suffix}`;
 }
 
-function formatLinkLabel(label: string) {
-    const words = label.split(" ");
-    return words.join("\n");
-}
-
 function calculateMinCells(gridDimension: number, maxCellDimension: number) {
     let i = 1;
     while (true) {
@@ -72,6 +68,19 @@ function calculateMinCells(gridDimension: number, maxCellDimension: number) {
     }
 }
 
+// The bipartite graphs arrive as base64 SVGs drawn for the old dark viewer
+// (cream nodes and labels, grey edges). Redraw them in ink for the light one.
+function recolorGraph(b64: string): string {
+    try {
+        const svg = atob(b64)
+            .replace(/#eae9d2/gi, '#111111')
+            .replace(/#808080/gi, '#111111')
+        return btoa(svg)
+    } catch {
+        return b64
+    }
+}
+
 export default function ProjectPage() {
     const [applied, setApplied] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -80,12 +89,13 @@ export default function ProjectPage() {
     const [groupLength, setGroupLength] = useState(0);
     const prevNonDegRef = useRef<number>(nonDegIndex);
     const [isMounted, setIsMounted] = useState(false);
+    const [buildingError, setBuildingError] = useState(false);
     const [isDegenerate, setIsDegenerate] = useState(true);
     const [openGraphs, setOpenGraphs] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [openGUI, setOpenGUI] = useState(false);
     const [selectedMaterials, setSelectedMaterials] = useState(0);
-    const [generateBuilding, setGenerateBuilding] = useState(true);
+    const [generateBuilding, setGenerateBuilding] = useState(false);
     const [generated, setGenerated] = useState(false);
     const [trigger, setTrigger] = useState(false)
     const [showBuilding, setShowBuilding] = useState(true);
@@ -108,12 +118,14 @@ export default function ProjectPage() {
     const [points, setPoints] = useState<THREE.Vector3[]>([new THREE.Vector3(0, 0, 0)]);
 
     useEffect(() => {
+        // The viewer (camera, controls) has to exist before the first
+        // partition comes back and gets framed.
         const stageThree = async () => {
-            await init(); // Call the init function when the component mounts
+            await init();
+            setIsMounted(true);
+            handleApply();
         }
         stageThree();
-        setIsMounted(true);
-        handleApply();
     }, []);
 
     useEffect(() => {        
@@ -183,10 +195,19 @@ export default function ProjectPage() {
                     ...prevDictionary,
                     ...newParamValues,
                 }));
-                await compute(newParamValues, newDisplayValues, newPoints, currentPartition)
+                // The building comes from the Rhino.Compute server; don't spin
+                // forever if it is slow or down.
+                const timedOut = await Promise.race([
+                    compute(newParamValues, newDisplayValues, newPoints, currentPartition).then(() => false),
+                    new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 30000)),
+                ])
                 setLoading(false);
-                
-                zoomCameraToSelection(camera, controls, scene, 1.4, 2)
+                if (timedOut) {
+                    setBuildingError(true)
+                    setGenerateBuilding(false)
+                    return
+                }
+                zoomCameraToSelection(camera, controls, scene, 1.4)
                 setGenerated(true)
             }
         }
@@ -223,7 +244,7 @@ export default function ProjectPage() {
             })
             const response_data = await response.json()
             // console.log('lambda data:', response_data)
-            bipartite_figures = response_data.bipartite_figures
+            bipartite_figures = (response_data.bipartite_figures ?? []).map(recolorGraph)
 
             try {
                 if (bipartite_figures.length === 0) {
@@ -233,18 +254,18 @@ export default function ProjectPage() {
                 let partition = await showPartition(0,false);
                 console.log('part:',partition)
                 // setNonDegIndex(-nonDegIndex+1)
-                camera.position.set(0, 0, 50);
+                camera.position.set(0, -0.01, 50);
                 // // camera.lookAt(new THREE.Vector3(0,-15,0))
                 controls.update()
                 scene.add(partition)
-                zoomCameraToSelection(camera, controls, scene, 1.4, 6);
+                zoomCameraToSelection(camera, controls, scene, 1.4);
                 
                 //camera.position.set(-150, -200, 80);
                 //camera.lookAt(new THREE.Vector3(0,0,0))
                 // controls.update();
                 setCurrentPartition(partition);
                 // scene.add(partition)
-                // camera.position.set(0,0,50)
+                // camera.position.set(0, -0.01, 50)
                 // controls.update()
                 if (generateBuilding) {
                     handleGenerate();
@@ -254,13 +275,14 @@ export default function ProjectPage() {
                 controls.enableRotate = true;
                 setLoading(false);
             } catch (error) {
+                console.error('Partitioning failed:', error);
                 setHasError(true);
             }
         }
 
         async function applyReset() {
             scene.clear();
-            camera.position.set(0,0,50)
+            camera.position.set(0, -0.01, 50)
             camera.lookAt(new THREE.Vector3(0,0,0))
             setInitValues();
             createListeners();
@@ -284,6 +306,7 @@ export default function ProjectPage() {
     }, [applied]);
 
     const handleGenerate = (): void => {
+        setBuildingError(false);
         setLoading(true);
         scene.clear()
         setGenerateBuilding(true);
@@ -314,7 +337,7 @@ export default function ProjectPage() {
             change();
             // 
 
-            camera.position.set(0,0,50)
+            camera.position.set(0, -0.01, 50)
             controls.update()
             // zoomCameraToSelection(camera, controls, scene, 1.4)
             // renderer.render(scene, camera)
@@ -338,7 +361,7 @@ export default function ProjectPage() {
             setGenerated(false);
             removeSelector();
             change();
-            camera.position.set(0,0,50)
+            camera.position.set(0, -0.01, 50)
             controls.update()
             // zoomCameraToSelection(camera, controls, scene, 1.4)
         }
@@ -420,28 +443,12 @@ export default function ProjectPage() {
         setDisplayValues(newDisplay)
     }
 
-    const currentProjectIndex = allComputationalProjects.findIndex((project) => project.slugAsParams === 'min-rect-partition');
-
-    const project = allComputationalProjects[currentProjectIndex]
-    const nextProject = currentProjectIndex < allComputationalProjects.length - 1 ? allComputationalProjects[currentProjectIndex + 1] : null;
-    const previousProject = currentProjectIndex > 0 ? allComputationalProjects[currentProjectIndex - 1] : null;
-
-    const href = '/computational-design/'
+    const project = getProject('computational-design', 'min-rect-partition')!;
+    const { previous, next } = getNeighbours(project);
 
     return (
-        <div className={styles.mainContainer} id='mainContainer'>
-            <div className={styles.header}>
-                <h1 className={styles.title}>{formatLinkLabel('Minimum Rectangular Partitioning')}</h1>
-                <Link className={`noSelect backButton`} href={href}>
-                    <ArrowUturnLeftIcon className="h-8 w-8" /> Back
-                </Link>
-            </div>
-            <div className={styles.content}>
-                <h1>
-                    <strong>What You&apos;re Looking At</strong>
-                </h1>
-                <p> {project.description} </p>
-            </div>
+        <article className="project" id='mainContainer'>
+            <ProjectHeader title={project.title} previous={previous} next={next} />
             <div className={styles.contentContainer}>
                 <div className={styles.canvasGUI}>
                     {/* {(applied && isDegenerate) &&
@@ -463,6 +470,11 @@ export default function ProjectPage() {
                                     <button onClick={() => removeCassette()}> Open/Close </button>
                                     <button onClick={() => removeUnit()}> Add/Remove </button>
                                 </div>
+                            </div>
+                        }
+                        {buildingError &&
+                            <div className={styles.buildingNotice}>
+                                The building model didn&apos;t load: the compute server didn&apos;t respond.
                             </div>
                         }
                         {hasError &&
@@ -538,9 +550,13 @@ export default function ProjectPage() {
                     </div>
                 </div>
             </div>
-            <div className={`${styles.content} ${styles.desktop}`}>
-                <h1> <strong>Directions</strong></h1>
-                <h2> <em>Draw Floorplan</em> </h2>
+            <div className="project-body">
+                <Facts facts={projectFacts(project)} />
+                <div className="prose">
+                    <p>{project.description}</p>
+                    <h1>Directions</h1>
+                    <div className={styles.desktop}>
+                    <h2> <em>Draw Floorplan</em> </h2>
                 <ol type="1">
                     <li> Click &quot;Create a new shape&quot; to draw a new floorplan</li>
                     <li> Draw a shape by clicking on the canvas to place vertices (press the escape key to undo) </li>
@@ -555,10 +571,9 @@ export default function ProjectPage() {
                     <li> Click &quot;Generate Building&quot; to render a building on top of the current partition</li>
                     <li> Click &quot;Building Parameters&quot; to change the display and input parameters of the building model</li>
                 </ol>
-            </div>
-            <div className={`${styles.content} ${styles.mobile}`}>
-                <h1> <strong>Directions</strong></h1>
-                <h2> <em>Draw Floorplan</em> </h2>
+                    </div>
+                    <div className={styles.mobile}>
+                    <h2> <em>Draw Floorplan</em> </h2>
                 <ol type="1">
                     <li> You won&apos;t be able to draw a new shape on a touch screen</li>
                     <li> If you are on a device with a mouse, make the screen large</li>
@@ -571,25 +586,12 @@ export default function ProjectPage() {
                     <li> Click &quot;Generate Building&quot; to render a building on top of the current partition</li>
                     <li> Click &quot;Building Parameters&quot; to change the display and input parameters of the building model</li>
                 </ol>
+                    </div>
+                    <Mdx code={project.code} />
+                </div>
             </div>
-            <div className={styles.content}>
-                <Mdx code={project.body.code} />
-            </div>
-            <div className={styles.pagination}>
-                {previousProject &&
-                    <Link className={`noSelect ${styles.pageButton}`} href={href + previousProject?.slugAsParams}>
-                        <ArrowLeftIcon className='h-8 w-8' /> {previousProject.title}
-                    </Link>
-                }
-                <div className="flex-grow" />
-                {nextProject &&
-                    <Link className={`noSelect ${styles.pageButton} ${styles.nextPage}`} href={href + nextProject?.slugAsParams}>
-                        {nextProject.title} <ArrowRightIcon className='h-8 w-8' />
-                    </Link>
-                }
-            </div>
-            <Footer style={styles.footer} />
-        </div>
+            <ProjectNav previous={previous} next={next} />
+        </article>
     )
 }
 

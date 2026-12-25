@@ -131,6 +131,7 @@ export function drawPartition(currentIndex, scaled=false) {
     const regions = currentPartition['regions'];
     const colors = currentPartition['colors'];
     const colorList = ['DarkRed', 'Firebrick', 'Crimson', 'IndianRed'];
+    const outlineMaterial = new THREE.LineBasicMaterial({ color: 0x111111 });
 
     let renderedRegions = new THREE.Group();
     let minDimension = Infinity
@@ -146,6 +147,8 @@ export function drawPartition(currentIndex, scaled=false) {
         // Create a mesh using the box geometry and material
         const boxMesh = new THREE.Mesh(boxGeo, regionMaterial);
         boxMesh.position.copy(dimensions[0])
+        // Dark outline per box so neighbouring tiles of the same colour stay distinct
+        boxMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), outlineMaterial))
         // Add the box to the group
         renderedRegions.add(boxMesh);
     }

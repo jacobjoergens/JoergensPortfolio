@@ -1,3 +1,30 @@
+# jacobjoergens.com
+
+## Adding a project
+
+Add an `.mdx` file to the folder for its category in `content/`
+(`computational-projects`, `woodworking-projects`, `research-projects`,
+`coding-projects`). It shows up in the index and gets a page automatically.
+
+```mdx
+---
+title: "Project name"
+year: "2025"                # optional, shown in the index and sorted newest first
+images:                     # optional; shown as a strip at the top, first one is the index thumbnail
+  - /images/project/1.jpg
+cover: /images/project/x.jpg # optional, overrides the index thumbnail
+material: "Walnut, oil"      # optional
+dimensions: "20 x 36 x 20 in" # optional
+---
+
+A few sentences.
+```
+
+Projects with an interactive model have their own folder under
+`app/(categories)/computational-design/<slug>/` and set `interactive: true`.
+
+Layout and type live in `app/globals.css`; the page parts are in `components/site/`.
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

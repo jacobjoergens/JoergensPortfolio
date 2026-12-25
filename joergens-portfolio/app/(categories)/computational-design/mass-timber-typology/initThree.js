@@ -1,7 +1,6 @@
 'use client'
 import * as THREE from 'three';
-import { ArcballControls } from 'three/addons/controls/ArcballControls.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createOrbit, attachViewerChrome, markHomeView, Z_UP } from '@/components/three/viewer';
 import { Rhino3dmLoader } from 'three/examples/jsm/loaders/3DMLoader';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import rhino3dm from 'rhino3dm';
@@ -62,24 +61,18 @@ export async function init() {
 
 
   await exrCubeRenderTargetPromise;
-  camera.position.set(0, 0, 50);
-  camera.up.set(0,1,0)
-  camera.lookAt(new THREE.Vector3(0,0,0))
+  // Rhino geometry is Z-up; start in plan view, nudged off the pole so the
+  // turntable orbit has a defined heading.
+  camera.position.set(0, -0.01, 50);
   renderer.toneMappingExposure = 1.0;
-  controls = new OrbitControls(camera, renderer.domElement);
-  // controls = new ArcballControls(camera, renderer.domElement);
-  controls.enableRotate = true;
-  // controls.cursorZoom = true;
-  controls.enablePan = true;
-  controls.rotateSpeed = 0.2;
-  controls.enableZoom = true;
-  controls.update();
-  controls.saveState();
+  controls = createOrbit(camera, renderer.domElement, { up: Z_UP });
+  attachViewerChrome(container, controls, camera);
   animate()
 }
 
 function animate() {
   requestAnimationFrame(animate)
+  controls.update()
 
   // controls.target.copy(sceneCenter)
   // controls.update()
@@ -538,7 +531,6 @@ export function zoomCameraToSelection(camera, controls, selection = scene, fitOf
 
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  console.log(center)
   const maxSize = Math.max(size.x, size.y, size.z);
   const fitHeightDistance = maxSize / (2 * Math.atan(Math.PI * camera.fov / 360));
   const fitWidthDistance = fitHeightDistance / camera.aspect;
@@ -551,11 +543,13 @@ export function zoomCameraToSelection(camera, controls, selection = scene, fitOf
   // if (bust.visible) {
   //   camera.position.set(center.x - (distance * 1.5) / 1.9, center.y, (distance * 1.5) / 4) 
   // } else {
-  camera.position.set(center.x, -distance*3, center.z)
-  camera.up = new THREE.Vector3(0,0,1)
+  // Three-quarter view from the front left and above, so a flat partition
+  // reads as well as a building does.
+  const viewDir = new THREE.Vector3(-0.55, -1, 0.85).normalize();
+  camera.position.copy(center).addScaledVector(viewDir, distance * 1.4)
   // }
   // camera.position.set(center.x, center.y, distance*2)
   // camera.up = new THREE.Vector3(0,1,0)
   camera.lookAt(center)
-  controls.update();
+  markHomeView(controls);
 }

@@ -1,0 +1,39 @@
+---
+title: "Behavioral Fabrication"
+year: "2026"
+cover: /images/behavioral-fabrication/discs.jpg
+images:
+  - /images/behavioral-fabrication/discs.jpg
+  - /images/behavioral-fabrication/petals.jpg
+---
+Three short assignments from Behavioral Fabrication, a course in the ITECH program at the University of Stuttgart.
+
+## Printed petals
+
+Wood swells when it gets wet and shrinks when it dries. If a flat piece is printed from wood filament in layers that run in different directions, drying can bend it into shape. Made with Thiago Engers, Fabian Opitz and Robin Paule.
+
+The four discs in the first picture were an early test. To learn how the layers behave, we printed 14 strips with different numbers of them, soaked them, and filmed them for eight hours as they dried.
+
+<Figure src="/images/behavioral-fabrication/strips.webp" width="1150" height="278" caption="The strips drying, seen from the side. The colors mark the curve measured for each strip." alt="Time-lapse of printed wood strips on a table, slowly curling upwards"/>
+
+We then used one of the layer recipes that curled well for a set of flowers with connected petals. The strips bent into tight arcs, but the petals barely curled. Most of the pieces rose into shallow domes instead, probably because wide, connected petals can't bend as freely as a thin strip.
+
+<Figure src="/images/behavioral-fabrication/toolpaths.png" width="1600" height="744" caption="Toolpaths for the flowers." alt="Five flat pieces made of three-petalled flowers, some joined at the petal tips and some with fans between the petals"/>
+
+## Folded paper lamps
+
+Can a flat sheet fold itself into a dome? In the first version, eight creases move across the sheet like birds in a flock, folding it as they go and cutting it where they cross. It gets close to a dome but never closes.
+
+<Figure src="/images/behavioral-fabrication/creases.webp" width="720" height="338" caption="Eight moving creases and the sheet they fold." alt="Animated square sheet with moving crease lines on the left and the folded, faceted sheet on the right"/>
+
+The second version works backwards from the finished shape. It wraps one sheet around a lamp, pleats the spare paper inwards and opens slits where the lamp bulges. So far the lamps only exist in simulation.
+
+<Figure src="/images/behavioral-fabrication/lamps.webp" width="1260" height="772" caption="Six lamps, each from a single sheet." alt="Animation of six paper lamps folding up from flat sheets"/>
+
+<Figure src="/images/behavioral-fabrication/lamp-pattern.png" width="1317" height="773" caption="The fold pattern for one of the lamps." alt="Fan-shaped sheet covered in fold lines and narrow slits"/>
+
+## Drawing in the air
+
+A way to draw a robot's path by hand instead of programming it point by point. Two cameras, a phone and a small ESP32 board, follow the tip of the index finger from two directions, and the two views are combined into a line in 3D. Pinching the fingers puts the pen down, and opening the hand lifts it. The lines appear live in Rhino.
+
+<Figure src="/images/behavioral-fabrication/airdraw.webp" width="1000" height="800" caption="The phone's view of the hand and the line it draws." alt="Hand with tracked finger joints on the left, a red line growing in a 3D plot on the right"/>

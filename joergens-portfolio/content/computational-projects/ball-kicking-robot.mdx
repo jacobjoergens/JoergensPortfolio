@@ -1,0 +1,22 @@
+---
+title: "Ball-Kicking Robot"
+year: "2026"
+cover: /images/ball-kicking-robot/cover.jpg
+images:
+  - /images/ball-kicking-robot/run.webp
+collaborators:
+  - Orion Strayer
+  - Thiago Engers
+  - Robin Paule
+---
+A TurtleBot 4 that knocks over a bottle by kicking a ball at it, with nobody steering. It turns on the spot until its camera finds the ball and the printed marker on the bottle, then drives around behind the ball, lines the two up and drives straight through the ball.
+
+The clip shows one run from three sides: a phone video, the robot's own camera, and a map of where the robot thinks everything is.
+
+After each kick the robot backs up and checks whether the marker is still standing. If it is, the robot finds the ball and tries again.
+
+<Figure src="/images/ball-kicking-robot/second-try.webp" width="960" height="294" caption="The first kick misses, so the robot lines up again. The second one knocks the bottle over." alt="Three views of a small wheeled robot kicking a ball at a plastic bottle twice, with the bottle falling the second time"/>
+
+This was a team project. I wrote the behavior that decides what the robot does next, and a small simulator to test it without the robot.
+
+Made for Behavioral Fabrication, a course in the ITECH program at the University of Stuttgart.

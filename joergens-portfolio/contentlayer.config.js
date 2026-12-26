@@ -67,7 +67,7 @@ export const ComputationalProject = defineDocumentType(() => ({
     collaborators: {
       type: 'list',
       of: { type: 'string' },
-      description: "Names shown under the category in the facts table. Leave out for solo work.",
+      description: "Names shown under the category in the facts table, as first initial and last name, e.g. T. Engers. Leave out for solo work.",
     },
     collaboratorsOn: {
       type: "string",

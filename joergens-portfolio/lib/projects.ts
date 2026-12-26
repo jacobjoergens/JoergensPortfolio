@@ -27,6 +27,8 @@ export interface Project {
   dimensions?: string;
   description?: string;
   interactive: boolean;
+  collaborators: string[];
+  collaboratorsOn?: string;
   code: string;
 }
 
@@ -40,6 +42,8 @@ type Doc = {
   dimensions?: string;
   description?: string;
   interactive?: boolean;
+  collaborators?: string[];
+  collaboratorsOn?: string;
   body: { code: string };
 };
 
@@ -59,6 +63,8 @@ function toProject(doc: Doc, category: CategorySlug): Project {
     dimensions: doc.dimensions,
     description: doc.description,
     interactive: Boolean(doc.interactive),
+    collaborators: doc.collaborators ?? [],
+    collaboratorsOn: doc.collaboratorsOn,
     code: doc.body.code,
   };
 }

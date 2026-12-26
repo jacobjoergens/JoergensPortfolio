@@ -299,6 +299,15 @@ button:disabled {
   display: block;
 }
 
+/* Very wide images and animations shrink on phones instead of being cropped. */
+.gallery-wide {
+  background: none;
+}
+
+.gallery-wide img {
+  object-fit: contain;
+}
+
 .gallery-single .gallery-item {
   max-width: calc(100vw - 2 * var(--pad));
 }
@@ -359,6 +368,15 @@ button:disabled {
 
 .facts dd {
   margin: 0;
+}
+
+.facts-line,
+.facts-note {
+  display: block;
+}
+
+.facts-note {
+  color: var(--muted);
 }
 
 .facts a {

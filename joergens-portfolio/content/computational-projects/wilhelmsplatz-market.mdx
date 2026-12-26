@@ -1,0 +1,22 @@
+---
+title: "Wilhelmsplatz Market"
+year: "2026"
+cover: /images/wilhelmsplatz-market/paths.png
+images:
+  - /images/wilhelmsplatz-market/paths.png
+  - /images/wilhelmsplatz-market/walking.webp
+  - /images/wilhelmsplatz-market/layout.png
+---
+A market layout for Wilhelmsplatz in Stuttgart, arranged so that people run into each other.
+
+The square is empty most of the year. Pedestrian planning usually asks how fast people get through a place, but a market is there for people to meet. So we scored each layout on how many people come within two meters of each other, and also on walking time, crowding and how evenly the square gets used.
+
+<Figure src="/images/wilhelmsplatz-market/sampling.gif" width="500" height="361" caption="Layouts sampled from the Grasshopper model. Map data © OpenStreetMap contributors." alt="Animated site plan of Wilhelmsplatz where the paths and stalls rearrange from one layout to the next"/>
+
+Nine numbers describe a layout, such as the spacing of the stalls, the width of the main aisle and how strongly a few popular stalls draw people in. We ran 1,200 layouts through a quick crowd simulation, three times each because every run comes out a little different. Models trained on those results predict the scores in milliseconds, which made it possible to search for better layouts. We then ran 150 layouts in PTV Viswalk, a much slower and more detailed simulator, to see where the quick one could be trusted. It held up well for encounters and not at all for walking time.
+
+Popular stalls turned out to be the main trade-off. Strong ones spread people more evenly over the square, but people stop there and meet fewer others. The layout we chose has wide aisles and no stall that draws much more than the rest.
+
+The first two images above are drawn from the Viswalk simulation of that layout. The lines are everyone's paths over the first ten minutes. In the animation, red dots have stopped at a stall or a place to linger, and blue dots are on their way.
+
+Final project for Computational Explorations in the ITECH program at the University of Stuttgart.

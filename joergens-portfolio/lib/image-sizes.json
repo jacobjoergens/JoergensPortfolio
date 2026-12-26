@@ -1,7 +1,51 @@
 {
+ "/images/3d-puzzle/assembly-goal.png": [
+  1600,
+  678
+ ],
+ "/images/3d-puzzle/beam-search.png": [
+  1600,
+  787
+ ],
+ "/images/3d-puzzle/connections.png": [
+  900,
+  1200
+ ],
+ "/images/3d-puzzle/print-1.jpg": [
+  2000,
+  1500
+ ],
+ "/images/3d-puzzle/print-2.jpg": [
+  2000,
+  1500
+ ],
+ "/images/3d-puzzle/print-3.jpg": [
+  2000,
+  1500
+ ],
+ "/images/3d-puzzle/print-4.jpg": [
+  2000,
+  1500
+ ],
+ "/images/3d-puzzle/wiener_4.gif": [
+  1920,
+  960
+ ],
  "/images/JacobJoergens.jpg": [
   2260,
   2614
+ ],
+ "/images/ball-kicking-robot/cover.jpg": [
+  1200,
+  900
+ ],
+ "/images/ball-kicking-robot/run.webp": [
+  1284,
+  392
+ ],
+ "/images/ball-kicking-robot/second-try.webp": [
+  960,
+  294
  ],
  "/images/blueTable/blue-1.JPG": [
   3800,
@@ -51,6 +95,30 @@
   6000,
   4000
  ],
+ "/images/drawing-in-the-air/airdraw.webp": [
+  1000,
+  800
+ ],
+ "/images/drawing-in-the-air/cover.jpg": [
+  1000,
+  800
+ ],
+ "/images/folded-paper-lamps/cover.png": [
+  1260,
+  945
+ ],
+ "/images/folded-paper-lamps/creases.webp": [
+  720,
+  338
+ ],
+ "/images/folded-paper-lamps/lamp-pattern.png": [
+  1317,
+  773
+ ],
+ "/images/folded-paper-lamps/lamps.webp": [
+  1260,
+  772
+ ],
  "/images/me.jpg": [
   2268,
   3036
@@ -58,6 +126,22 @@
  "/images/min-rect-example.png": [
   1152,
   1010
+ ],
+ "/images/printed-wood-petals/discs.jpg": [
+  2000,
+  680
+ ],
+ "/images/printed-wood-petals/petals.jpg": [
+  1280,
+  718
+ ],
+ "/images/printed-wood-petals/strips.webp": [
+  1150,
+  278
+ ],
+ "/images/printed-wood-petals/toolpaths.png": [
+  1600,
+  744
  ],
  "/images/research/5-Azacytidine.png": [
   722,
@@ -86,6 +170,46 @@
  "/images/restChair/recliner-4.JPG": [
   4000,
   6000
+ ],
+ "/images/robot-behind-the-wall/corridor.webp": [
+  800,
+  450
+ ],
+ "/images/robot-behind-the-wall/cover.jpg": [
+  1280,
+  720
+ ],
+ "/images/robot-behind-the-wall/following.webp": [
+  800,
+  450
+ ],
+ "/images/rotor-light-sculpture/10-points.webp": [
+  800,
+  600
+ ],
+ "/images/rotor-light-sculpture/12-points.png": [
+  1400,
+  1200
+ ],
+ "/images/rotor-light-sculpture/80-points.webp": [
+  800,
+  600
+ ],
+ "/images/rotor-light-sculpture/final.jpg": [
+  1400,
+  1200
+ ],
+ "/images/rotor-light-sculpture/front-view.webp": [
+  1200,
+  1029
+ ],
+ "/images/rotor-light-sculpture/robot-path.webp": [
+  1200,
+  1029
+ ],
+ "/images/rotor-light-sculpture/rotor.webp": [
+  1000,
+  857
  ],
  "/images/sOPH-earrings.png": [
   1055,
@@ -170,5 +294,45 @@
  "/images/table/table-4.JPG": [
   6000,
   4000
+ ],
+ "/images/wilhelmsplatz-market/layout.png": [
+  1600,
+  1163
+ ],
+ "/images/wilhelmsplatz-market/paths.png": [
+  1600,
+  776
+ ],
+ "/images/wilhelmsplatz-market/sampling.gif": [
+  500,
+  361
+ ],
+ "/images/wilhelmsplatz-market/walking.webp": [
+  1100,
+  534
+ ],
+ "/images/zenith-lookout/downhill.jpg": [
+  1920,
+  1080
+ ],
+ "/images/zenith-lookout/form-finding.gif": [
+  1600,
+  990
+ ],
+ "/images/zenith-lookout/truss-version.jpg": [
+  1920,
+  1080
+ ],
+ "/images/zenith-lookout/trusses.png": [
+  1850,
+  520
+ ],
+ "/images/zenith-lookout/uphill.jpg": [
+  1920,
+  1080
+ ],
+ "/images/zenith-lookout/valley.jpg": [
+  1920,
+  1080
  ]
 }

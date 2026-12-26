@@ -4,39 +4,15 @@ Blocks are added one at a time next to blocks already placed. Neighbours must be
 allowed to connect (ears-head-body-feet, or the same part), and a new block must touch
 one that is already there: their surfaces have to meet on the shared cube face, since a
 sliver can sit in the next cell without reaching it. Blocks are scored by how well their
-shape and body part suit the cell, and by how firmly they are attached.
+shape and body part suit the cell, and by how firmly they are attached. The result then
+goes through refine.py, which fills gaps with the leftover blocks.
 """
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
-import pickle,itertools,numpy as np,time
+import pickle,numpy as np,time
 from multiprocessing import Pool
-E,H,B,F=0,1,2,3
-OK=np.eye(4,dtype=bool)
-for a,b in((E,H),(H,B),(B,F)): OK[a,b]=OK[b,a]=True
-R=[]
-for p in itertools.permutations(range(3)):
-    for s in itertools.product((1,-1),repeat=3):
-        M=np.zeros((3,3),int)
-        for i in range(3):M[i,p[i]]=s[i]
-        if round(np.linalg.det(M))==1:R.append(M)
-R.sort(key=lambda M:-np.trace(M))
-K=5;g=np.array(list(itertools.product(range(K),repeat=3)))-2
-IDX=[((g@M)+2)@np.array([25,5,1]) for M in R]   # rotated[i]=occ[M^T g_i]
-TOUCH=.06   # smallest contact, as a share of a cube face
-FIRM=.3     # contact that counts as fully attached
-N6=np.array([[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1]])
-def rotated_faces(P):
-    """Face samples of every block in every rotation: (block, rotation, N6 direction, sample)."""
-    n=P[0]['faces'].shape[-1];u=(np.arange(n)+.5)/n-.5
-    src=np.array([p['faces'] for p in P]);out=np.zeros((len(P),24,6,n*n),np.float32)
-    for k,d in enumerate(N6):
-        ax=np.abs(d).argmax();pts=np.zeros((n,n,3));o=[a for a in range(3) if a!=ax]
-        pts[...,o[0]]=u[:,None];pts[...,o[1]]=u[None];pts=pts.reshape(-1,3)
-        for r,M in enumerate(R):
-            q=pts@M;ld=d@M;la=np.abs(ld).argmax();lo=[a for a in range(3) if a!=la]
-            ij=np.floor((q[:,lo]+.5)*n).astype(int)
-            out[:,r,k]=src[:,la,int(ld[la]>0)][:,ij[:,0],ij[:,1]]
-    return out
+from rules import IDX,N6,OK,TOUCH,FIRM,F,suits,rotated_faces
+from refine import refine
 def solve(job):
     S,src,tgt,sn,tn,W,LB=job
     P=[p for p in src]; use=[i for i,p in enumerate(P) if p['occ'].mean()>.1]
@@ -64,7 +40,7 @@ def solve(job):
     for p in sorted(T,key=lambda p:p['occ'].mean()):
         if len(T)<=len(use):break
         c=tuple(p['cell'])
-        if c[2]<=3:continue
+        if c[2]<=3 or p['label']==F:continue   # keep whole legs
         G[c]=False
         if cc(G)[1]>1:G[c]=True
         else:T=[q for q in T if q is not p]
@@ -73,14 +49,14 @@ def solve(job):
     inter=np.stack([to@po[:,ix].astype(np.float32).T for ix in IDX],-1)     # cell,piece,rot
     un=to.sum(1)[:,None,None]+po.sum(1)[None,:,None]-inter
     iou=inter/un; q=iou.max(-1); w=to.mean(1)
-    val=q+LB*(tl[:,None]==pl[None])
+    allowed,bonus=suits(tl[:,None],pl[None]);val=np.where(allowed,q+LB*bonus,0)
     cells=np.array([p['cell'] for p in T]);ix={tuple(c):i for i,c in enumerate(cells)}
     nbd=[[(k,ix[tuple(c+d)]) for k,d in enumerate(N6) if tuple(c+d) in ix] for c in cells]; nb=[[x for _,x in r] for r in nbd]
     RF=rotated_faces([P[i] for i in use]);opp=[int(np.where((N6==-d).all(1))[0][0]) for d in N6];cache={}
     def contact(k,p,r):   # share of the face where each block, in each rotation, meets block p (rotation r) lying in direction k
         if (k,p,r) not in cache: cache[k,p,r]=(RF[:,:,k]@RF[p,r,opp[k]])/RF.shape[-1]
         return cache[k,p,r]
-    fit=iou+LB*(tl[:,None]==pl[None])[:,:,None]
+    fit=iou+LB*bonus[:,:,None]
     # rough prices from a relaxed assignment (auction), so perfect cubes are not wasted on edges
     from scipy.optimize import linear_sum_assignment
     n=max(val.shape);C=np.zeros((n,n));C[:val.shape[0],:val.shape[1]]=val*(.4+w[:,None])
@@ -98,7 +74,7 @@ def solve(job):
             order=sorted(fr,key=lambda c:(z[c]-.35*sum(n in fl for n in nb[c]),-w[c]))[:3]
             any_=False
             for c in order:
-                ok=~us;touch=None
+                ok=~us&allowed[c];touch=None
                 for k,n in nbd[c]:
                     if n in fl:
                         ok=ok&OK[pl[fl[n][0]]][pl];t=contact(k,*fl[n]);touch=t if touch is None else touch+t
@@ -126,9 +102,8 @@ def solve(job):
             if len(new)==W:break
         beams=new
     best=max(done,key=lambda b:b[0]);sq=best[5]
-    ov=sum(inter[c,p,r] for c,p,r in sq);vt=sum(p['occ'].sum() for p in tgt);ex=sum(po[p].sum() for c,p,r in sq)-ov
     steps=[[int(use[p]),*map(int,cells[c]),int(r)] for c,p,r in sq]
-    return sn,tn,steps,dict(cells=len(T),placed=len(sq),avail=len(use),score=round(float(ov/(vt+ex)),3),label=round(float(np.mean([tl[c]==pl[p] for c,p,r in sq])),2))
+    return sn,tn,*refine(src,tgt,steps,LB)
 if __name__=='__main__':
     S,out=pickle.load(open(f'{HERE}/blocks.pkl','rb'));W=32;LB=.35
     jobs=[(S,out[a]['pieces'],out[b]['pieces'],a,b,W,LB) for a in out for b in out if a!=b]

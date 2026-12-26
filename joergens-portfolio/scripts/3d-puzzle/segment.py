@@ -7,7 +7,7 @@ import itertools,os,pickle,time
 import numpy as np,trimesh
 import scipy.ndimage as nd
 HERE=os.path.dirname(os.path.abspath(__file__))
-NAMES=['bunny','dachshund','cow','fox']
+NAMES=['bunny','dachshund','giraffe','fox']
 S=10.   # grid cell size
 K=5     # samples per cell edge
 FS=12   # samples per edge of a cube face, for contact between blocks
@@ -25,8 +25,8 @@ def label(n,p):
         L[(x<-12)&(z>50)]=H; L[(z>86)|((z>72)&(y>8)&(x>-16))]=E; L[(z<13)&((x<-6)|(x>6))]=F
     if n=='dachshund':
         L[(z>76)&(x<-34)]=H; L[(np.abs(y)>16)&(z>78)&(z<114)&(x>-66)&(x<-34)]=E; L[(z<29)&((x<-14)|((x>55)&(x<87)))]=F
-    if n=='cow':
-        L[(z>60)&(x<-9)]=H; L[((np.abs(y)>21)&(z>88))|(z>110)]=E; L[(z<24)&((x<2)|(x>22))]=F
+    if n=='giraffe':
+        L[(z>226)&(x<-40)]=H; L[(z>254)&(x>-72)]=E; L[(z<95)&(np.abs(y)>4)]=F
     if n=='fox':
         L[(z>76)&(x<-74)]=H; L[(z>104)&(x<-76)&(np.abs(y)>4)]=E; L[(z<50)&(x<47)]=F
     return L

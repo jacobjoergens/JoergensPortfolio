@@ -1,6 +1,7 @@
 """Step 3: check the assemblies and write the files the page loads."""
 import pickle,json,numpy as np,os
-from assemble import HERE,R,OK,N6,TOUCH,rotated_faces
+from assemble import HERE
+from rules import R,OK,N6,TOUCH,rotated_faces
 S,out=pickle.load(open(f'{HERE}/blocks.pkl','rb'));res=pickle.load(open(f'{HERE}/assemblies.pkl','rb'))
 D=os.path.join(HERE,'../../public/models/3d-puzzle');os.makedirs(D,exist_ok=True)
 Q=20000
@@ -18,6 +19,9 @@ for n,a in out.items():
 for s,t,steps,m in res:
     lab=[p['label'] for p in out[s]['pieces']];at={tuple(x[1:4]):lab[x[0]] for x in steps}
     assert len({x[0] for x in steps})==len(steps)==len(at)
+    region={}
+    for p in sorted(out[t]['pieces'],key=lambda p:p['vol']):region[tuple(int(v) for v in p['cell'])]=p['label']
+    assert all(abs(region[c]-l)<=1 for c,l in at.items()),'block in the wrong part of the body'
     seen=set();blocks=out[s]['pieces'];placed={tuple(x[1:4]):x for x in steps}
     F=rotated_faces(blocks)
     for x in steps:                      # every block touches one placed before it, and every neighbour is allowed

@@ -4,7 +4,7 @@ import { ANIMALS, loadAnimal, loadManifest, type AnimalId } from "./puzzleData";
 import { createPuzzleScene, LABEL_COLORS, type PuzzleScene } from "./puzzleScene";
 import styles from "styles/components/puzzle.module.css";
 
-const NAMES: Record<AnimalId, string> = { bunny: "Bunny", dachshund: "Wiener dog", cow: "Cow", fox: "Fox" };
+const NAMES: Record<AnimalId, string> = { bunny: "Bunny", dachshund: "Wiener dog", giraffe: "Giraffe", fox: "Fox" };
 const LABELS = ["Ears", "Head", "Body", "Feet"];
 const DURATION = 11000;
 

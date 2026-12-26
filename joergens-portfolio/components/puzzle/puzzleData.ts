@@ -1,5 +1,5 @@
 // Data for the 3D Puzzle viewer, written by scripts/3d-puzzle/export.py.
-export const ANIMALS = ["bunny", "dachshund", "cow", "fox"] as const;
+export const ANIMALS = ["bunny", "dachshund", "giraffe", "fox"] as const;
 export type AnimalId = (typeof ANIMALS)[number];
 
 const ROOT = "/models/3d-puzzle";

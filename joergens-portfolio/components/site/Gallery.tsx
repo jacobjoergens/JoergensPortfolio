@@ -8,9 +8,6 @@ export interface GalleryImage {
   height: number;
 }
 
-// Very wide images and animations shrink on phones instead of being cropped.
-const shrinks = (img: GalleryImage) => img.width / img.height > 1.8 || /\.(webp|gif)$/i.test(img.src);
-
 // A horizontal strip of images at one height, each at its own aspect ratio.
 // Scrolls natively (trackpad, touch, shift+wheel); the buttons step one image.
 export default function Gallery({ images, title }: { images: GalleryImage[]; title: string }) {
@@ -54,8 +51,8 @@ export default function Gallery({ images, title }: { images: GalleryImage[]; tit
         {images.map((img, i) => (
           <figure
             key={img.src}
-            className={`gallery-item${shrinks(img) ? " gallery-wide" : ""}`}
-            style={{ aspectRatio: `${img.width} / ${img.height}` }}
+            className="gallery-item"
+            style={{ "--r": img.width / img.height } as React.CSSProperties}
           >
             <Image
               src={img.src}

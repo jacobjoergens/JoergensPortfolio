@@ -2,14 +2,12 @@ import {
   allComputationalProjects,
   allWoodworkingProjects,
   allResearchProjects,
-  allCodingProjects,
 } from "contentlayer/generated";
 
 export const categories = [
   { slug: "computational-design", label: "Computational Design" },
   { slug: "woodwork", label: "Woodworking" },
   { slug: "research", label: "Research" },
-  { slug: "coding", label: "Coding" },
 ] as const;
 
 export type CategorySlug = (typeof categories)[number]["slug"];
@@ -86,7 +84,6 @@ export const projects: Project[] = [
   ...sorted(allComputationalProjects.map((d) => toProject(d as Doc, "computational-design"))),
   ...sorted(allWoodworkingProjects.map((d) => toProject(d as Doc, "woodwork"))),
   ...sorted(allResearchProjects.map((d) => toProject(d as Doc, "research"))),
-  ...sorted(allCodingProjects.map((d) => toProject(d as Doc, "coding"))),
 ];
 
 export function getProject(category: CategorySlug, slug: string) {

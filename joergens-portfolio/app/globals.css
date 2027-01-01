@@ -190,6 +190,14 @@ button:disabled {
   display: block;
 }
 
+.card-image-whole {
+  background: var(--paper);
+}
+
+.card-image-whole img {
+  object-fit: contain;
+}
+
 .card-text {
   display: flex;
   flex-direction: column;
@@ -272,6 +280,7 @@ button:disabled {
 .gallery-strip {
   --h: min(72vh, 760px);
   display: flex;
+  align-items: center;
   gap: 8px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -284,9 +293,13 @@ button:disabled {
   display: none;
 }
 
+/* Each image keeps its own aspect ratio and is never cropped: it is as tall
+   as the strip allows, and narrower than the screen (shorter, then) when it
+   would not fit. --r is set per image. */
 .gallery-item {
   flex: 0 0 auto;
-  height: var(--h);
+  width: min(calc(var(--h) * var(--r)), calc(100vw - 2 * var(--pad)));
+  aspect-ratio: var(--r);
   margin: 0;
   scroll-snap-align: start;
   background: var(--faint);
@@ -295,12 +308,8 @@ button:disabled {
 .gallery-item img {
   height: 100%;
   width: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
-}
-
-.gallery-single .gallery-item {
-  max-width: calc(100vw - 2 * var(--pad));
 }
 
 .gallery-controls {
@@ -319,9 +328,6 @@ button:disabled {
 @media (max-width: 800px) {
   .gallery-strip {
     --h: min(62vh, 110vw);
-  }
-  .gallery-item {
-    max-width: calc(100vw - 2 * var(--pad));
   }
 }
 
@@ -359,6 +365,15 @@ button:disabled {
 
 .facts dd {
   margin: 0;
+}
+
+.facts-line,
+.facts-note {
+  display: block;
+}
+
+.facts-note {
+  color: var(--muted);
 }
 
 .facts a {

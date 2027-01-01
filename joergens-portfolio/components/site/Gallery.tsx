@@ -49,7 +49,11 @@ export default function Gallery({ images, title }: { images: GalleryImage[]; tit
     <section className="gallery" aria-label="Images">
       <div className={`gallery-strip${many ? "" : " gallery-single"}`} ref={strip}>
         {images.map((img, i) => (
-          <figure key={img.src} className="gallery-item" style={{ aspectRatio: `${img.width} / ${img.height}` }}>
+          <figure
+            key={img.src}
+            className="gallery-item"
+            style={{ "--r": img.width / img.height } as React.CSSProperties}
+          >
             <Image
               src={img.src}
               alt={`${title}, image ${i + 1} of ${images.length}`}

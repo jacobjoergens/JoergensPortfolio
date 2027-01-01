@@ -1,6 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { categories, projectsIn, type CategorySlug } from "@/lib/projects";
+import { sized } from "@/lib/images";
+
+// Covers close to the 4:3 card fill it; tall or very wide ones are shown whole.
+function fits(src: string) {
+  const { width, height } = sized(src);
+  const r = width / height;
+  return r >= 1.15 && r <= 1.8;
+}
 
 export default function ProjectIndex({ category }: { category?: CategorySlug }) {
   const list = projectsIn(category);
@@ -22,13 +30,13 @@ export default function ProjectIndex({ category }: { category?: CategorySlug }) 
         {list.map((p, i) => (
           <li key={p.href}>
             <Link href={p.href} className="card">
-              <span className="card-image">
+              <span className={`card-image${p.cover && !fits(p.cover) ? " card-image-whole" : ""}`}>
                 {p.cover && (
                   <Image
                     src={p.cover}
                     alt=""
-                    width={800}
-                    height={600}
+                    width={sized(p.cover).width}
+                    height={sized(p.cover).height}
                     sizes="(max-width: 800px) 50vw, (max-width: 1200px) 33vw, 25vw"
                     priority={i < 4}
                   />

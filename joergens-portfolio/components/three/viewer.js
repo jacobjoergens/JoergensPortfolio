@@ -23,7 +23,7 @@ export function createOrbit(camera, domElement, { up = [0, 1, 0], pan = true } =
 // Adds the "drag to orbit" hint and a "Reset view" button to the viewer.
 // The hint goes away on the first drag or zoom; the button then takes its
 // place and eases the camera back to the last saved view.
-export function attachViewerChrome(container, controls, camera) {
+export function attachViewerChrome(container, controls, camera, { hint: hintText } = {}) {
   if (!container || container.querySelector('.viewer-chrome')) return;
   const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
@@ -32,7 +32,7 @@ export function attachViewerChrome(container, controls, camera) {
 
   const hint = document.createElement('span');
   hint.className = 'viewer-hint';
-  hint.textContent = touch ? 'Drag to orbit, pinch to zoom' : 'Drag to orbit, scroll to zoom';
+  hint.textContent = hintText ?? (touch ? 'Drag to orbit, pinch to zoom' : 'Drag to orbit, scroll to zoom');
 
   const reset = document.createElement('button');
   reset.type = 'button';

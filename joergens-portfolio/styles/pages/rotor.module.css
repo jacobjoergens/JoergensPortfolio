@@ -1,0 +1,58 @@
+.sculpture {
+  margin-bottom: 40px;
+}
+
+.view {
+  position: relative;
+  height: min(72vh, 760px);
+  margin: 0 var(--pad);
+  background: #000;
+  overflow: hidden;
+}
+
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+  padding: 10px var(--pad) 0;
+}
+
+.shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.shapes button {
+  color: var(--muted);
+}
+
+.controls button {
+  white-space: nowrap;
+}
+
+.controls button:hover,
+.shapes button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.images {
+  margin-top: 56px;
+}
+
+@media (max-width: 800px) {
+  .view {
+    height: min(62vh, 110vw);
+  }
+}

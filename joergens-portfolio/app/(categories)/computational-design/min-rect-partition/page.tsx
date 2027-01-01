@@ -254,11 +254,8 @@ export default function ProjectPage() {
                 let partition = await showPartition(0,false);
                 console.log('part:',partition)
                 // setNonDegIndex(-nonDegIndex+1)
-                camera.position.set(0, -0.01, 50);
-                // // camera.lookAt(new THREE.Vector3(0,-15,0))
-                controls.update()
                 scene.add(partition)
-                zoomCameraToSelection(camera, controls, scene, 1.4);
+                zoomCameraToSelection(camera, controls, scene, 1.4, "top");
                 
                 //camera.position.set(-150, -200, 80);
                 //camera.lookAt(new THREE.Vector3(0,0,0))
@@ -326,6 +323,7 @@ export default function ProjectPage() {
     useEffect(() => {
         async function change() {
             await switchDegSet(degIndex);
+            zoomCameraToSelection(camera, controls, scene, 1.4, "top");
             setLoading(false);
         }
 
@@ -335,12 +333,6 @@ export default function ProjectPage() {
             setGenerated(false);
             removeSelector();
             change();
-            // 
-
-            camera.position.set(0, -0.01, 50)
-            controls.update()
-            // zoomCameraToSelection(camera, controls, scene, 1.4)
-            // renderer.render(scene, camera)
         }
     }, [degIndex])
 
@@ -351,6 +343,7 @@ export default function ProjectPage() {
                 let partition = await showPartition(dir ? 1 : -1);
                 setCurrentPartition(partition)
                 prevNonDegRef.current = nonDegIndex;
+                zoomCameraToSelection(camera, controls, scene, 1.4, "top");
                 setLoading(false);
             }
         }
@@ -361,9 +354,6 @@ export default function ProjectPage() {
             setGenerated(false);
             removeSelector();
             change();
-            camera.position.set(0, -0.01, 50)
-            controls.update()
-            // zoomCameraToSelection(camera, controls, scene, 1.4)
         }
     }, [nonDegIndex])
 

@@ -509,7 +509,9 @@ function animateRotation(ztarget, ytarget) {
 //   return center;
 // }
 
-export function zoomCameraToSelection(camera, controls, selection = scene, fitOffset = 1.1) {
+// view: "three-quarter" (default, for buildings) or "top" (straight down,
+// for flat partitions).
+export function zoomCameraToSelection(camera, controls, selection = scene, fitOffset = 1.1, view = "three-quarter") {
   renderer.render(scene, camera)
   const box = new THREE.Box3();
   const Box3Helper = new THREE.Box3Helper(box, new THREE.Color(1, 0, 0));
@@ -545,7 +547,10 @@ export function zoomCameraToSelection(camera, controls, selection = scene, fitOf
   // } else {
   // Three-quarter view from the front left and above, so a flat partition
   // reads as well as a building does.
-  const viewDir = new THREE.Vector3(-0.55, -1, 0.85).normalize();
+  // The tiny -y keeps "up" defined when looking straight down a Z-up scene.
+  const viewDir = view === "top"
+    ? new THREE.Vector3(0, -0.001, 1).normalize()
+    : new THREE.Vector3(-0.55, -1, 0.85).normalize();
   camera.position.copy(center).addScaledVector(viewDir, distance * 1.4)
   // }
   // camera.position.set(center.x, center.y, distance*2)
